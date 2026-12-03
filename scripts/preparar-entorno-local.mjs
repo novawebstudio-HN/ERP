@@ -8,7 +8,7 @@
  * escribe datos de un proyecto en la nube. .env.local está en .gitignore.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const estado = JSON.parse(
   execFileSync("npx", ["supabase", "status", "-o", "json"], {
@@ -32,7 +32,14 @@ const valores = {
 };
 
 const ruta = ".env.local";
-const lineas = existsSync(ruta) ? readFileSync(ruta, "utf8").split("\n") : [];
+// Se lee directamente (sin revisar antes si existe) para no dejar una ventana
+// entre la revisión y la lectura en la que el archivo pueda cambiar.
+let lineas = [];
+try {
+  lineas = readFileSync(ruta, "utf8").split("\n");
+} catch (error) {
+  if (error?.code !== "ENOENT") throw error;
+}
 const ENCABEZADO = "# Generado por scripts/preparar-entorno-local.mjs (Supabase local)";
 const restantes = lineas.filter((linea) => {
   const clave = linea.split("=")[0]?.trim();
