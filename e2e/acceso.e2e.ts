@@ -4,6 +4,7 @@ import {
   correoUnico,
   enlaceDelCorreo,
   hayEntornoLocal,
+  invitarComoElPanel,
 } from "./apoyo/supabase-local";
 import { codigoTotp } from "./apoyo/totp";
 
@@ -137,4 +138,14 @@ test("la administración crea un bloque de casas y marca una desocupada", async 
   await expect(
     page.getByRole("button", { name: `Marcar la casa ${bloque}-02 como ocupada` }),
   ).toBeVisible();
+});
+
+test("una invitación enviada desde el panel de Supabase lleva a crear la contraseña", async ({
+  page,
+  baseURL,
+}) => {
+  const correo = correoUnico("panel");
+  await invitarComoElPanel(correo, baseURL!);
+  await page.goto(await enlaceDelCorreo(correo));
+  await expect(page.getByRole("heading", { level: 1, name: "Crea tu contraseña" })).toBeVisible();
 });

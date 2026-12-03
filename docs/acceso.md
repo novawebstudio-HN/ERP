@@ -116,5 +116,6 @@ Estos ajustes de Auth no se pueden hacer desde el código; se hacen en
    select id, 'administrador' from public.perfiles where correo = '<correo>';
    ```
 
-3. La persona abre el correo, crea su contraseña y, al entrar, registra su app
+3. La persona abre el correo, crea su contraseña (el enlace del panel lleva a la
+   página principal; la app lo reconoce y la manda a «Crea tu contraseña») y, al entrar, registra su app
    autenticadora (MFA). Desde ahí ya puede crear las casas e invitar a los demás.

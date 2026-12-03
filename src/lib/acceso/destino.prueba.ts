@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { destinoTrasEntrar, normalizarRoles, permisoParaVista } from "./destino";
+import {
+  destinoTrasEntrar,
+  normalizarRoles,
+  permisoParaVista,
+  vieneDeCorreoDeContrasena,
+} from "./destino";
 
 describe("destinoTrasEntrar", () => {
   it("manda a cada rol único a su vista", () => {
@@ -55,5 +60,18 @@ describe("normalizarRoles", () => {
       "residente",
       "junta",
     ]);
+  });
+});
+
+describe("vieneDeCorreoDeContrasena", () => {
+  it.each([
+    ["#access_token=abc&expires_in=3600&type=invite", true],
+    ["#access_token=abc&type=recovery", true],
+    ["#access_token=abc&type=magiclink", false],
+    ["#type=invite", false],
+    ["#error=access_denied&error_description=Email+link+is+invalid", false],
+    ["", false],
+  ])("%s → %s", (hash, esperado) => {
+    expect(vieneDeCorreoDeContrasena(hash)).toBe(esperado);
   });
 });
