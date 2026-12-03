@@ -1090,6 +1090,7 @@ export type Database = {
           placas: string[];
         }[];
       };
+      puede_administrar: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
       alcance_descuento: "todas" | "concepto" | "casas";

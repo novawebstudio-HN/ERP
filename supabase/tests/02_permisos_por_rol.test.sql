@@ -71,8 +71,13 @@ select is(
   'Residente: no ve pagos de otras casas'
 );
 select is(
-  (select count(*)::int from public.perfiles),
-  1,
+  (select count(*)::int from public.perfiles p
+    where p.id <> (select rosa from ids)
+      and not exists (
+        select 1 from public.residencias r
+         where r.perfil_id = p.id and r.casa_id = (select b14 from ids) and r.fecha_fin is null
+      )),
+  0,
   'Residente: no ve datos personales de otras casas'
 );
 select is(
@@ -120,6 +125,7 @@ select throws_ok(
   '42501', null,
   'Residente: no puede usar el directorio de la garita'
 );
+select is(public.puede_administrar(), false, 'Residente: no puede invitar personas');
 select throws_ok(
   $$ delete from public.pagos where casa_id = (select b14 from ids) $$,
   '42501', null,
@@ -220,10 +226,12 @@ select throws_ok(
   '42501', null,
   'Administración sin MFA: no puede crear casas'
 );
+select is(public.puede_administrar(), false, 'Administración sin MFA: no puede invitar personas');
 reset role;
 
 select pg_temp.como((select administracion from ids), 'aal2');
 select is((select count(*)::int from public.casas), 12, 'Administración con MFA: ve todas las casas');
+select is(public.puede_administrar(), true, 'Administración con MFA: puede invitar personas');
 select ok((select count(*) from public.pagos) >= 4, 'Administración con MFA: ve todos los pagos');
 select ok(
   (select count(*) from public.bitacora_auditoria) > 0,
