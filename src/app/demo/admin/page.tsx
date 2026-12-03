@@ -47,7 +47,7 @@ export default function PanelAdmin() {
         titulo="Panel"
         descripcion="Resumen de diciembre 2026."
         acciones={
-          <EnlaceBoton href="/admin/transferencias/">
+          <EnlaceBoton href="/demo/admin/transferencias/">
             Revisar transferencias ({transferenciasPorRevisarDemo.length})
           </EnlaceBoton>
         }

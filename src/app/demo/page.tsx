@@ -5,19 +5,19 @@ import { Icono, type NombreIcono } from "@/componentes/ui/Icono";
 
 const vistas: Array<{ href: string; titulo: string; descripcion: string; icono: NombreIcono }> = [
   {
-    href: "/residente/",
+    href: "/demo/residente/",
     titulo: "Residente",
     descripcion: "Estado de cuenta, pagos y pases de visita.",
     icono: "inicio",
   },
   {
-    href: "/garita/",
+    href: "/demo/garita/",
     titulo: "Garita",
     descripcion: "Escanear pases, buscar casas y registrar visitas.",
     icono: "escanear",
   },
   {
-    href: "/admin/",
+    href: "/demo/admin/",
     titulo: "Administración",
     descripcion: "Indicadores, estado por casa y transferencias.",
     icono: "panel",
@@ -25,7 +25,7 @@ const vistas: Array<{ href: string; titulo: string; descripcion: string; icono: 
 ];
 
 /** Mientras no hay inicio de sesión, la portada deja elegir qué vista ver. */
-export default function Inicio() {
+export default function PortadaDemo() {
   return (
     <>
       <FranjaDemo />
@@ -65,7 +65,8 @@ export default function Inicio() {
         </section>
 
         <p className="text-sm text-texto-secundario">
-          Cuando exista el inicio de sesión, cada persona verá directamente su vista según su rol.
+          Estas pantallas usan datos ficticios. Para usar la app real, entra con tu cuenta desde la
+          página principal.
         </p>
       </main>
     </>

@@ -4,10 +4,10 @@ import { NavegacionGarita, type ElementoMenu } from "@/componentes/navegacion/Na
 import { FranjaDemo } from "@/componentes/ui/FranjaDemo";
 
 const funciones: ElementoMenu[] = [
-  { href: "/garita/", texto: "Escanear", icono: "escanear" },
-  { href: "/garita/buscar/", texto: "Buscar", icono: "buscar" },
-  { href: "/garita/esperados/", texto: "Esperados", icono: "lista" },
-  { href: "/garita/registrar/", texto: "Sin anuncio", icono: "registrar" },
+  { href: "/demo/garita/", texto: "Escanear", icono: "escanear" },
+  { href: "/demo/garita/buscar/", texto: "Buscar", icono: "buscar" },
+  { href: "/demo/garita/esperados/", texto: "Esperados", icono: "lista" },
+  { href: "/demo/garita/registrar/", texto: "Sin anuncio", icono: "registrar" },
 ];
 
 /** Garita: tema oscuro, botones grandes y el estado de conexión siempre a la vista. */
@@ -18,7 +18,10 @@ export default function DisenoGarita({ children }: { children: React.ReactNode }
       <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Link href="/" className="flex min-h-11 items-center font-titulo text-xl font-bold">
+            <Link
+              href="/demo/"
+              className="flex min-h-11 items-center font-titulo text-xl font-bold"
+            >
               Garita principal
             </Link>
             <p className="text-sm text-garita-texto-secundario">Turno de demostración</p>

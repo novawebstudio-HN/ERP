@@ -10,10 +10,10 @@ import { formatearFecha, formatearLempiras, formatearPeriodo } from "@/lib/forma
 export const metadata: Metadata = { title: "Inicio" };
 
 const accesosRapidos: Array<{ href: string; texto: string; icono: NombreIcono }> = [
-  { href: "/residente/pagos/#subir-comprobante", texto: "Subir comprobante", icono: "pagos" },
-  { href: "/residente/visitas/", texto: "Crear pase de visita", icono: "visitas" },
-  { href: "/residente/pagos/#historial", texto: "Historial de pagos", icono: "lista" },
-  { href: "/residente/visitas/#pases-activos", texto: "Mis pases activos", icono: "escanear" },
+  { href: "/demo/residente/pagos/#subir-comprobante", texto: "Subir comprobante", icono: "pagos" },
+  { href: "/demo/residente/visitas/", texto: "Crear pase de visita", icono: "visitas" },
+  { href: "/demo/residente/pagos/#historial", texto: "Historial de pagos", icono: "lista" },
+  { href: "/demo/residente/visitas/#pases-activos", texto: "Mis pases activos", icono: "escanear" },
 ];
 
 export default function InicioResidente() {
@@ -73,7 +73,7 @@ export default function InicioResidente() {
             </li>
           ))}
         </ul>
-        <EnlaceBoton href="/residente/pagos/" anchoCompleto className="mt-2">
+        <EnlaceBoton href="/demo/residente/pagos/" anchoCompleto className="mt-2">
           Pagar ahora
         </EnlaceBoton>
       </Tarjeta>
