@@ -67,7 +67,7 @@ export function aprobacionesQueFaltan(firmas: readonly Firma[]): number {
 
 /** Revisa el porcentaje escrito (1 a 100, hasta 2 decimales). Devuelve el número o null. */
 export function leerPorcentaje(texto: string): number | null {
-  const limpio = texto.replace("%", "").replace(",", ".").trim();
+  const limpio = texto.replace(/%/g, "").replace(/,/g, ".").trim();
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(limpio)) return null;
   const valor = Number(limpio);
   return valor > 0 && valor <= 100 ? valor : null;
