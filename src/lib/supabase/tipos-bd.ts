@@ -335,10 +335,14 @@ export type Database = {
           dispositivo_id: string | null;
           guardia_id: string;
           id: string;
+          motivo_revision: string | null;
           nota: string | null;
+          nota_revision: string | null;
           ocurrido_en: string;
           pase_id: string | null;
           requiere_revision: boolean;
+          revisado_en: string | null;
+          revisado_por: string | null;
           sin_conexion: boolean;
           sincronizado_en: string;
         };
@@ -350,10 +354,14 @@ export type Database = {
           dispositivo_id?: string | null;
           guardia_id: string;
           id?: string;
+          motivo_revision?: string | null;
           nota?: string | null;
+          nota_revision?: string | null;
           ocurrido_en: string;
           pase_id?: string | null;
           requiere_revision?: boolean;
+          revisado_en?: string | null;
+          revisado_por?: string | null;
           sin_conexion?: boolean;
           sincronizado_en?: string;
         };
@@ -364,10 +372,14 @@ export type Database = {
           dispositivo_id?: string | null;
           guardia_id?: string;
           id?: string;
+          motivo_revision?: string | null;
           nota?: string | null;
+          nota_revision?: string | null;
           ocurrido_en?: string;
           pase_id?: string | null;
           requiere_revision?: boolean;
+          revisado_en?: string | null;
+          revisado_por?: string | null;
           sin_conexion?: boolean;
           sincronizado_en?: string;
         };
@@ -405,6 +417,13 @@ export type Database = {
             columns: ["pase_id"];
             isOneToOne: false;
             referencedRelation: "pases_acceso";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "eventos_acceso_revisado_por_fkey";
+            columns: ["revisado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1082,6 +1101,27 @@ export type Database = {
       anular_cargo: { Args: { p_cargo: string; p_motivo: string }; Returns: undefined };
       anular_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
       aprobar_pago: { Args: { p_pago: string }; Returns: undefined };
+      claves_firma_pases: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          clave_privada: string;
+          clave_publica: string;
+        }[];
+      };
+      datos_para_firmar_pase: {
+        Args: { p_pase: string };
+        Returns: {
+          casa_id: string;
+          codigo_casa: string;
+          jti: string;
+          nombre_visita: string;
+          placa: string;
+          tipo: Database["public"]["Enums"]["tipo_pase"];
+          uso_unico: boolean;
+          valido_desde: string;
+          valido_hasta: string;
+        }[];
+      };
       directorio_garita: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1093,8 +1133,18 @@ export type Database = {
           placas: string[];
         }[];
       };
+      emitir_pase_residente: { Args: { p_casa?: string }; Returns: string };
       enviar_regla_a_firmas: { Args: { p_regla: string }; Returns: undefined };
+      estado_garita: { Args: Record<PropertyKey, never>; Returns: Json };
       generar_cargos_del_mes: { Args: { p_periodo?: string }; Returns: number };
+      guardar_claves_firma_pases: {
+        Args: { p_privada: string; p_publica: string };
+        Returns: {
+          clave_privada: string;
+          clave_publica: string;
+        }[];
+      };
+      marcar_evento_revisado: { Args: { p_evento: string; p_nota: string }; Returns: undefined };
       puede_administrar: { Args: Record<PropertyKey, never>; Returns: boolean };
       rechazar_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
       registrar_efectivo: {
