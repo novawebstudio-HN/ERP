@@ -30,7 +30,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kfwbalrqwxqabrtyjgcw.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA: ${{ vars.NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA || 'sb_publishable_o9_SctEUbXAN_LA5CTw6dg_lqHzLFPm' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: 22
