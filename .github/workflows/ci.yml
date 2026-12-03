@@ -27,6 +27,28 @@ jobs:
       - name: Lint, formato, tipos y pruebas unitarias
         run: npm run verificar
 
+  base-de-datos:
+    name: Base de datos (migraciones, permisos RLS y tipos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Levantar Postgres local con migraciones y datos de prueba
+        run: npx supabase db start
+      - name: Pruebas de estructura y permisos por rol (pgTAP)
+        run: npx supabase test db
+      - name: Los tipos de TypeScript están al día con la base
+        run: |
+          npm run supabase:tipos
+          git diff --exit-code src/lib/supabase/tipos-bd.ts || {
+            echo "::error::src/lib/supabase/tipos-bd.ts está desactualizado. Ejecuta: npm run supabase:tipos"
+            exit 1
+          }
+
   e2e:
     name: Pruebas e2e (incluye modo sin conexión)
     runs-on: ubuntu-latest
