@@ -51,7 +51,7 @@ export function FormularioComprobante() {
             <label
               key={opcion.valor}
               className={unirClases(
-                "flex min-h-11 cursor-pointer gap-3 rounded-2xl border bg-superficie p-4",
+                "flex min-h-11 cursor-pointer gap-3 rounded-xl border bg-superficie p-4",
                 metodo === opcion.valor ? "border-primario ring-2 ring-primario" : "border-borde",
               )}
             >
@@ -77,7 +77,7 @@ export function FormularioComprobante() {
 
       {metodo === "transferencia" ? (
         <>
-          <div className="rounded-2xl border border-borde bg-superficie p-4">
+          <div className="rounded-xl border border-borde bg-superficie p-4">
             <h3 className="font-semibold">Datos para transferir</h3>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               <dt className="text-texto-secundario">Banco</dt>
@@ -89,12 +89,12 @@ export function FormularioComprobante() {
               <dt className="text-texto-secundario">Tipo</dt>
               <dd>{cuentaBancariaDemo.tipo}</dd>
             </dl>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primario-suave p-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primario-suave p-3">
               <div>
                 <p className="text-sm text-texto-secundario">
                   Escribe esta referencia en tu transferencia
                 </p>
-                <p className="font-mono text-lg font-bold text-primario">
+                <p className="font-mono text-lg font-semibold text-primario">
                   {residenteDemo.referenciaSugerida}
                 </p>
               </div>
@@ -107,7 +107,7 @@ export function FormularioComprobante() {
           <form
             id="subir-comprobante"
             onSubmit={enviar}
-            className="flex scroll-mt-4 flex-col gap-4 rounded-2xl border border-borde bg-superficie p-4"
+            className="flex scroll-mt-4 flex-col gap-4 rounded-xl border border-borde bg-superficie p-4"
           >
             <h3 className="text-lg font-semibold">Subir comprobante</h3>
             <Campo

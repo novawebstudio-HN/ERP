@@ -32,11 +32,11 @@ function TarjetaTransferencia({
   }
 
   return (
-    <li className="flex flex-col gap-4 rounded-2xl border border-borde bg-superficie p-4 md:flex-row">
+    <li className="flex flex-col gap-4 rounded-xl border border-borde bg-superficie p-4 md:flex-row">
       <div
         role="img"
         aria-label={`Foto del comprobante de la casa ${transferencia.casa} (muestra)`}
-        className="flex h-24 shrink-0 flex-col items-center justify-center gap-2 rounded-xl bg-fondo text-texto-secundario md:h-40 md:w-36"
+        className="flex h-24 shrink-0 flex-col items-center justify-center gap-2 rounded-lg bg-fondo text-texto-secundario md:h-40 md:w-36"
       >
         <Icono nombre="pagos" className="size-8" />
         <span className="text-sm">Comprobante</span>
@@ -45,12 +45,12 @@ function TarjetaTransferencia({
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-titulo text-xl font-bold">Casa {transferencia.casa}</p>
+            <p className="font-titulo text-xl font-semibold">Casa {transferencia.casa}</p>
             <p className="text-sm text-texto-secundario">
               {transferencia.enviadaPor} · {formatearFechaHora(transferencia.fecha)}
             </p>
           </div>
-          <p className="text-2xl font-bold">{formatearLempiras(transferencia.montoCentavos)}</p>
+          <p className="text-2xl font-semibold">{formatearLempiras(transferencia.montoCentavos)}</p>
         </div>
 
         <p>

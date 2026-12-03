@@ -28,17 +28,17 @@ export default function InicioResidente() {
   return (
     <>
       <div>
-        <p className="text-texto-secundario">Hola,</p>
-        <h1 className="text-2xl font-bold">{residenteDemo.nombre}</h1>
+        <p className="text-sm text-texto-secundario">Residente</p>
+        <h1 className="text-2xl font-semibold">{residenteDemo.nombre}</h1>
       </div>
 
       {tren && (
-        <section aria-labelledby="titulo-tren" className="rounded-2xl bg-primario p-5 text-white">
+        <section aria-labelledby="titulo-tren" className="rounded-xl bg-primario p-5 text-white">
           <p className="text-sm font-medium text-white/85">{formatearPeriodo(tren.periodo)}</p>
           <h2 id="titulo-tren" className="mt-1 text-xl font-semibold">
             Tren de aseo
           </h2>
-          <p className="mt-3 text-3xl font-bold">{formatearLempiras(tren.montoCentavos)}</p>
+          <p className="mt-3 text-3xl font-semibold">{formatearLempiras(tren.montoCentavos)}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Insignia estado={tren.estado === "pendiente" ? "pendiente" : "en_revision"} />
             <span className="text-sm text-white/85">Vence el {formatearFecha(tren.vence)}</span>
@@ -51,13 +51,17 @@ export default function InicioResidente() {
 
       <Tarjeta titulo="Tu saldo" descripcion={`Casa ${residenteDemo.casa}`}>
         <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-alerta-fondo p-3 text-alerta-texto">
-            <dt className="text-sm font-medium">Por pagar</dt>
-            <dd className="text-xl font-bold">{formatearLempiras(pendiente)}</dd>
+          <div className="rounded-lg border border-borde p-3">
+            <dt className="text-sm text-texto-secundario">Por pagar</dt>
+            <dd className="mt-0.5 text-xl font-semibold text-alerta-texto">
+              {formatearLempiras(pendiente)}
+            </dd>
           </div>
-          <div className="rounded-xl bg-info-fondo p-3 text-info-texto">
-            <dt className="text-sm font-medium">En revisión</dt>
-            <dd className="text-xl font-bold">{formatearLempiras(enRevision)}</dd>
+          <div className="rounded-lg border border-borde p-3">
+            <dt className="text-sm text-texto-secundario">En revisión</dt>
+            <dd className="mt-0.5 text-xl font-semibold text-info-texto">
+              {formatearLempiras(enRevision)}
+            </dd>
           </div>
         </dl>
         <ul className="mt-4 divide-y divide-borde">
@@ -87,9 +91,9 @@ export default function InicioResidente() {
             <li key={acceso.href}>
               <Link
                 href={acceso.href}
-                className="flex min-h-24 flex-col justify-between gap-2 rounded-2xl border border-borde bg-superficie p-4 font-medium hover:border-primario"
+                className="flex min-h-24 flex-col justify-between gap-2 rounded-xl border border-borde bg-superficie p-4 font-medium hover:border-primario"
               >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primario-suave text-primario">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-primario-suave text-primario">
                   <Icono nombre={acceso.icono} />
                 </span>
                 {acceso.texto}

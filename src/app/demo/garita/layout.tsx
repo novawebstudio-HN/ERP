@@ -2,6 +2,7 @@ import Link from "next/link";
 import { IndicadorConexion } from "@/componentes/IndicadorConexion";
 import { NavegacionGarita, type ElementoMenu } from "@/componentes/navegacion/Navegacion";
 import { FranjaDemo } from "@/componentes/ui/FranjaDemo";
+import { Logo } from "@/componentes/ui/Logo";
 
 const funciones: ElementoMenu[] = [
   { href: "/demo/garita/", texto: "Escanear", icono: "escanear" },
@@ -17,16 +18,10 @@ export default function DisenoGarita({ children }: { children: React.ReactNode }
       <FranjaDemo />
       <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Link
-              href="/demo/"
-              className="flex min-h-11 items-center font-titulo text-xl font-bold"
-            >
-              Garita principal
-            </Link>
-            <p className="text-sm text-garita-texto-secundario">Turno de demostración</p>
-          </div>
-          <IndicadorConexion />
+          <Link href="/demo/" className="flex min-h-11 items-center">
+            <Logo tema="oscuro" subtitulo="Garita principal" />
+          </Link>
+          <IndicadorConexion tamano="grande" />
         </div>
         <NavegacionGarita elementos={funciones} />
         <main className="flex flex-col gap-4 pb-8">{children}</main>

@@ -42,8 +42,8 @@ export function clasesBoton({
   className,
 }: OpcionesEstilo): string {
   return unirClases(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors",
+    "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-borde disabled:text-texto-secundario disabled:hover:bg-borde",
     clasesVariante[variante],
     clasesTamano[tamano],
     anchoCompleto && "w-full",

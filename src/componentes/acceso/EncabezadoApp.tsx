@@ -6,6 +6,7 @@ import { useState } from "react";
 import { IndicadorConexion } from "@/componentes/IndicadorConexion";
 import { Boton } from "@/componentes/ui/Boton";
 import { Icono } from "@/componentes/ui/Icono";
+import { Logo } from "@/componentes/ui/Logo";
 import { unirClases } from "@/lib/clases";
 import { NOMBRE_DEL_ROL, RUTAS, type Rol } from "@/lib/acceso/destino";
 import { cerrarSesion, useAcceso } from "@/lib/acceso/sesion";
@@ -31,32 +32,31 @@ export function EncabezadoApp({ rol, tema = "claro" }: { rol: Rol; tema?: "claro
       )}
     >
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2">
-        <div className="flex min-w-0 flex-col">
-          <Link
-            href={RUTAS.entrada}
-            className={unirClases(
-              "font-titulo text-lg font-bold",
-              oscuro ? "text-garita-texto" : "text-primario",
-            )}
-          >
-            Las Colinas
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href={RUTAS.entrada} className="flex min-h-11 shrink-0 items-center">
+            <Logo tema={tema} subtitulo={null} />
           </Link>
           <p
             className={unirClases(
-              "truncate text-sm",
-              oscuro ? "text-garita-texto-secundario" : "text-texto-secundario",
+              "min-w-0 truncate border-l pl-3 text-sm",
+              oscuro
+                ? "border-garita-borde text-garita-texto-secundario"
+                : "border-borde text-texto-secundario",
             )}
           >
-            {NOMBRE_DEL_ROL[rol]} · {acceso.nombre}
+            <span className={oscuro ? "text-garita-texto" : "text-texto"}>
+              {NOMBRE_DEL_ROL[rol]}
+            </span>{" "}
+            · {acceso.nombre}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <IndicadorConexion />
+          <IndicadorConexion tamano={oscuro ? "grande" : "compacto"} />
           {acceso.roles.length > 1 && (
             <Link
               href={RUTAS.elegirVista}
               className={unirClases(
-                "flex min-h-11 items-center rounded-xl px-3 font-semibold",
+                "flex min-h-11 items-center rounded-lg px-3 font-semibold",
                 oscuro ? "text-garita-acento" : "text-primario hover:bg-primario-suave",
               )}
             >

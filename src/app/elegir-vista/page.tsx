@@ -28,7 +28,7 @@ export default function ElegirVista() {
             <li key={rol}>
               <Link
                 href={INICIO_POR_ROL[rol]}
-                className="flex min-h-16 items-center rounded-2xl border border-borde bg-superficie p-4 text-lg font-semibold hover:border-primario"
+                className="flex min-h-16 items-center rounded-xl border border-borde bg-superficie p-4 text-lg font-semibold hover:border-primario"
               >
                 {NOMBRE_DEL_ROL[rol]}
               </Link>

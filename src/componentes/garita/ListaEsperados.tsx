@@ -23,7 +23,7 @@ export function ListaEsperados() {
       {visitas.map((visita) => (
         <li
           key={visita.id}
-          className="flex flex-col gap-3 rounded-2xl border border-garita-borde bg-garita-superficie p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-garita-borde bg-garita-superficie p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <div className="flex flex-wrap items-center gap-2">
