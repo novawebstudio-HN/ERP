@@ -67,7 +67,7 @@ jobs:
       # Supabase local completo (Auth, API, Edge Functions y buzón de correo de
       # prueba) para las pruebas de acceso: entrar, MFA e invitaciones.
       - name: Levantar Supabase local
-        run: npx supabase start -x studio,imgproxy,vector,logflare,realtime,supavisor,postgres-meta,storage-api
+        run: npx supabase start -x studio,imgproxy,vector,logflare,realtime,supavisor,postgres-meta
       - name: Conectar el build al Supabase local (.env.local)
         run: npm run supabase:entorno
       - name: Build estático y pruebas e2e

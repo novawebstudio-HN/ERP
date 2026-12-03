@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EncabezadoApp } from "@/componentes/acceso/EncabezadoApp";
 import { Cargando } from "@/componentes/acceso/PantallaAcceso";
-import { RutaProtegida } from "@/componentes/acceso/RutaProtegida";
+import { MarcoResidente } from "@/componentes/residente/MarcoResidente";
 import { Aviso } from "@/componentes/ui/Aviso";
+import { EnlaceBoton } from "@/componentes/ui/Boton";
 import { EncabezadoPagina } from "@/componentes/ui/EncabezadoPagina";
 import { Insignia } from "@/componentes/ui/Insignia";
 import { Tarjeta } from "@/componentes/ui/Tarjeta";
@@ -15,14 +15,9 @@ import type { FilaVista } from "@/lib/supabase/tipos";
 
 export default function InicioResidente() {
   return (
-    <RutaProtegida rol="residente">
-      <div className="min-h-dvh">
-        <EncabezadoApp rol="residente" />
-        <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-6">
-          <VistaResidente />
-        </main>
-      </div>
-    </RutaProtegida>
+    <MarcoResidente>
+      <VistaResidente />
+    </MarcoResidente>
   );
 }
 
@@ -31,18 +26,23 @@ type EstadoCuenta = FilaVista<"estado_cuenta_casas">;
 function VistaResidente() {
   const acceso = useAcceso();
   const [casas, setCasas] = useState<EstadoCuenta[] | null>(null);
+  const [porRevisar, setPorRevisar] = useState(0);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    const cliente = obtenerClienteSupabase();
     // RLS: cada residente solo recibe las casas donde vive hoy.
-    void obtenerClienteSupabase()
-      .from("estado_cuenta_casas")
-      .select("*")
-      .order("codigo")
-      .then(({ data, error: errorConsulta }) => {
-        if (errorConsulta) setError(true);
-        else setCasas(data);
-      });
+    void Promise.all([
+      cliente.from("estado_cuenta_casas").select("*").order("codigo"),
+      cliente
+        .from("pagos")
+        .select("id", { count: "exact", head: true })
+        .eq("estado", "en_revision"),
+    ]).then(([cuentas, revision]) => {
+      if (cuentas.error) setError(true);
+      else setCasas(cuentas.data);
+      setPorRevisar(revision.count ?? 0);
+    });
   }, []);
 
   return (
@@ -71,10 +71,17 @@ function VistaResidente() {
           </div>
         </Tarjeta>
       ))}
-      <p className="text-sm text-texto-secundario">
-        Subir comprobantes, ver el historial y crear pases de visita se agregan en las próximas
-        etapas.
-      </p>
+      {porRevisar > 0 && (
+        <Aviso tipo="info">
+          Tienes {porRevisar === 1 ? "un pago" : `${porRevisar} pagos`} en revisión por la
+          administración.
+        </Aviso>
+      )}
+      {!!casas?.length && (
+        <EnlaceBoton href="/residente/pagos/" tamano="grande" anchoCompleto>
+          Pagar o subir comprobante
+        </EnlaceBoton>
+      )}
     </>
   );
 }
