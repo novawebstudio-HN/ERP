@@ -177,6 +177,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      cierres_mes: {
+        Row: {
+          cerrado_en: string;
+          cerrado_por: string;
+          id: string;
+          periodo: string;
+          resumen: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          cerrado_en?: string;
+          cerrado_por: string;
+          id?: string;
+          periodo: string;
+          resumen: NonNullable<Json>;
+        };
+        Update: {
+          cerrado_en?: string;
+          cerrado_por?: string;
+          id?: string;
+          periodo?: string;
+          resumen?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cierres_mes_cerrado_por_fkey";
+            columns: ["cerrado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       conceptos_cobro: {
         Row: {
           activo: boolean;
@@ -207,6 +240,75 @@ export type Database = {
           nombre?: string;
         };
         Relationships: [];
+      };
+      conciliaciones: {
+        Row: {
+          actualizado_en: string;
+          deshecha_en: string | null;
+          deshecha_por: string | null;
+          hecha_en: string;
+          hecha_por: string | null;
+          id: string;
+          motivo_deshacer: string | null;
+          movimiento_id: string;
+          pago_id: string;
+          tipo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actualizado_en?: string;
+          deshecha_en?: string | null;
+          deshecha_por?: string | null;
+          hecha_en?: string;
+          hecha_por?: string | null;
+          id?: string;
+          motivo_deshacer?: string | null;
+          movimiento_id: string;
+          pago_id: string;
+          tipo: string;
+        };
+        Update: {
+          actualizado_en?: string;
+          deshecha_en?: string | null;
+          deshecha_por?: string | null;
+          hecha_en?: string;
+          hecha_por?: string | null;
+          id?: string;
+          motivo_deshacer?: string | null;
+          movimiento_id?: string;
+          pago_id?: string;
+          tipo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conciliaciones_deshecha_por_fkey";
+            columns: ["deshecha_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conciliaciones_hecha_por_fkey";
+            columns: ["hecha_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conciliaciones_movimiento_id_fkey";
+            columns: ["movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "movimientos_bancarios";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conciliaciones_pago_id_fkey";
+            columns: ["pago_id"];
+            isOneToOne: false;
+            referencedRelation: "pagos";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       configuracion: {
         Row: {
@@ -431,34 +533,49 @@ export type Database = {
       extractos_bancarios: {
         Row: {
           banco: string;
+          cuenta_ultimos4: string | null;
           fecha_desde: string | null;
           fecha_hasta: string | null;
           hash_archivo: string;
           id: string;
           importado_en: string;
           importado_por: string | null;
+          movimientos_en_archivo: number;
+          movimientos_nuevos: number;
           nombre_archivo: string;
+          saldo_final_centavos: number | null;
+          saldo_inicial_centavos: number | null;
         };
         ComputedFields: never;
         Insert: {
           banco?: string;
+          cuenta_ultimos4?: string | null;
           fecha_desde?: string | null;
           fecha_hasta?: string | null;
           hash_archivo: string;
           id?: string;
           importado_en?: string;
           importado_por?: string | null;
+          movimientos_en_archivo?: number;
+          movimientos_nuevos?: number;
           nombre_archivo: string;
+          saldo_final_centavos?: number | null;
+          saldo_inicial_centavos?: number | null;
         };
         Update: {
           banco?: string;
+          cuenta_ultimos4?: string | null;
           fecha_desde?: string | null;
           fecha_hasta?: string | null;
           hash_archivo?: string;
           id?: string;
           importado_en?: string;
           importado_por?: string | null;
+          movimientos_en_archivo?: number;
+          movimientos_nuevos?: number;
           nombre_archivo?: string;
+          saldo_final_centavos?: number | null;
+          saldo_inicial_centavos?: number | null;
         };
         Relationships: [
           {
@@ -518,6 +635,8 @@ export type Database = {
       };
       movimientos_bancarios: {
         Row: {
+          balance_centavos: number | null;
+          codigo: string | null;
           creado_en: string;
           descripcion: string | null;
           extracto_id: string;
@@ -525,10 +644,13 @@ export type Database = {
           hash: string;
           id: string;
           monto_centavos: number;
+          orden: number | null;
           referencia: string | null;
         };
         ComputedFields: never;
         Insert: {
+          balance_centavos?: number | null;
+          codigo?: string | null;
           creado_en?: string;
           descripcion?: string | null;
           extracto_id: string;
@@ -536,9 +658,12 @@ export type Database = {
           hash: string;
           id?: string;
           monto_centavos: number;
+          orden?: number | null;
           referencia?: string | null;
         };
         Update: {
+          balance_centavos?: number | null;
+          codigo?: string | null;
           creado_en?: string;
           descripcion?: string | null;
           extracto_id?: string;
@@ -546,6 +671,7 @@ export type Database = {
           hash?: string;
           id?: string;
           monto_centavos?: number;
+          orden?: number | null;
           referencia?: string | null;
         };
         Relationships: [
@@ -573,6 +699,7 @@ export type Database = {
           motivo_rechazo: string | null;
           movimiento_bancario_id: string | null;
           referencia: string | null;
+          referencia_banco: string | null;
           revisado_en: string | null;
           revisado_por: string | null;
           ruta_comprobante: string | null;
@@ -593,6 +720,7 @@ export type Database = {
           motivo_rechazo?: string | null;
           movimiento_bancario_id?: string | null;
           referencia?: string | null;
+          referencia_banco?: string | null;
           revisado_en?: string | null;
           revisado_por?: string | null;
           ruta_comprobante?: string | null;
@@ -612,6 +740,7 @@ export type Database = {
           motivo_rechazo?: string | null;
           movimiento_bancario_id?: string | null;
           referencia?: string | null;
+          referencia_banco?: string | null;
           revisado_en?: string | null;
           revisado_por?: string | null;
           ruta_comprobante?: string | null;
@@ -1101,6 +1230,7 @@ export type Database = {
       anular_cargo: { Args: { p_cargo: string; p_motivo: string }; Returns: undefined };
       anular_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
       aprobar_pago: { Args: { p_pago: string }; Returns: undefined };
+      cerrar_mes: { Args: { p_periodo: string }; Returns: Json };
       claves_firma_pases: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1108,6 +1238,7 @@ export type Database = {
           clave_publica: string;
         }[];
       };
+      conciliar_pendientes: { Args: Record<PropertyKey, never>; Returns: number };
       datos_para_firmar_pase: {
         Args: { p_pase: string };
         Returns: {
@@ -1122,6 +1253,7 @@ export type Database = {
           valido_hasta: string;
         }[];
       };
+      deshacer_verificacion: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
       directorio_garita: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1144,6 +1276,16 @@ export type Database = {
           clave_publica: string;
         }[];
       };
+      importar_extracto: {
+        Args: {
+          p_cuenta: string;
+          p_hash_archivo: string;
+          p_movimientos: Json;
+          p_nombre_archivo: string;
+          p_saldo_inicial_centavos: number;
+        };
+        Returns: Json;
+      };
       marcar_evento_revisado: { Args: { p_evento: string; p_nota: string }; Returns: undefined };
       puede_administrar: { Args: Record<PropertyKey, never>; Returns: boolean };
       rechazar_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
@@ -1154,7 +1296,20 @@ export type Database = {
           pago_id: string;
         }[];
       };
+      resumen_del_mes: { Args: { p_periodo: string }; Returns: Json };
+      sugerencias_conciliacion: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          misma_referencia: boolean;
+          movimiento_id: string;
+          pago_id: string;
+        }[];
+      };
       vencer_reglas_descuento: { Args: Record<PropertyKey, never>; Returns: number };
+      verificar_con_movimiento: {
+        Args: { p_movimiento: string; p_pago: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       alcance_descuento: "todas" | "concepto" | "casas";

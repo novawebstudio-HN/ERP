@@ -29,6 +29,7 @@
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@supabase/supabase-js": "^2.120.0",
     "dexie": "^4.4.7",
+    "fflate": "^0.8.2",
     "jose": "^6.2.19",
     "jsqr": "^1.4.0",
     "lucide-react": "1.70.0",

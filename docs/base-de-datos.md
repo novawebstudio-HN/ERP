@@ -30,6 +30,8 @@ explica cómo está organizada y quién puede hacer qué.
 |                  | `asignaciones_pago`                            | Qué parte de cada pago se aplicó a cada cargo.               |
 |                  | `recibos_oficina`                              | Recibos de efectivo, numerados sin huecos.                   |
 | Banco            | `extractos_bancarios`, `movimientos_bancarios` | Extractos del BAC importados.                                |
+|                  | `conciliaciones`                               | Qué depósito respalda cada pago (y quién lo deshizo).        |
+|                  | `cierres_mes`                                  | Meses cerrados con su cuadre congelado.                      |
 | Descuentos       | `reglas_descuento`, `reglas_descuento_casas`   | Reglas y casas a las que aplican.                            |
 |                  | `firmas_descuento`                             | Una firma por cargo de la Junta y regla.                     |
 |                  | `descuentos_aplicados`                         | Descuento aplicado a cada cargo.                             |
@@ -67,6 +69,13 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
 | `datos_para_firmar_pase(pase)`             | Edge Function `firmar-pase`     | Datos del pase a firmar, si quien llama puede obtenerlo (su casa, o la administración).    |
 | `estado_garita()`                          | Guardia, administración, Junta  | Revocados, usados y visitas esperadas para validar sin conexión. Sin montos.               |
 | `marcar_evento_revisado(evento, nota)`     | Administración                  | Cierra la revisión de un movimiento marcado por el sistema (nota obligatoria).             |
+| `importar_extracto(...)`                   | Administración                  | Guarda un extracto del BAC (revisa cuenta, saldos y duplicados) y concilia lo exacto.      |
+| `conciliar_pendientes()`                   | Administración                  | Vuelve a buscar coincidencias exactas entre transferencias aprobadas y depósitos.          |
+| `sugerencias_conciliacion()`               | Administración                  | Pares posibles (mismo monto, fechas compatibles) para confirmar a mano.                    |
+| `verificar_con_movimiento(pago, mov.)`     | Administración                  | Confirma a mano que un depósito respalda una transferencia aprobada.                       |
+| `deshacer_verificacion(pago, motivo)`      | Administración                  | Quita el respaldo del banco a un pago (motivo obligatorio; el par no se vuelve a unir).    |
+| `resumen_del_mes(periodo)`                 | Administración y Junta          | Cuadre del mes: cargado, descontado, cobrado, pendiente, recibido y verificado.            |
+| `cerrar_mes(periodo)`                      | Administración                  | Cierra un mes ya terminado y guarda su cuadre. No se deshace.                              |
 
 ### Descuentos: multifirma
 
@@ -115,7 +124,11 @@ Detalle completo en [`garita.md`](garita.md).
   PDF). Ruta `<casa_id>/<archivo>`: el residente solo sube a la carpeta de su
   casa; la administración y la Junta los ven con enlaces firmados de 10 minutos.
 - **Recibido no es verificado.** Aprobar un comprobante no prueba que el dinero
-  llegó; eso lo confirma la conciliación con el extracto del banco (H6).
+  llegó; eso lo confirma la conciliación con el extracto del banco
+  (`docs/conciliacion-y-reportes.md`).
+- **Mes cerrado.** Con el mes cerrado (`cierres_mes`), la base rechaza cargos
+  nuevos de ese mes, cambios de montos o fechas, anulaciones de sus cargos y de
+  los pagos recibidos en él, y los descuentos nuevos sobre sus cargos.
 
 ## Quién puede hacer qué
 
@@ -130,6 +143,8 @@ administración y la Junta **no ven nada administrativo**, aunque tengan el rol.
 | Reportar transferencia | Solo de su casa y en revisión               | No                           | Aprueba o rechaza     | No                       |
 | Efectivo en oficina    | No                                          | No                           | Sí                    | No                       |
 | Extractos del banco    | No                                          | No                           | Importa y lee         | Lee                      |
+| Conciliación           | Ve si su pago está verificado               | No                           | Verifica y deshace    | Lee                      |
+| Cierre de mes          | No                                          | No                           | Cierra                | Lee                      |
 | Reglas de descuento    | No                                          | No                           | Crea y edita          | Lee                      |
 | Firmas de descuento    | No                                          | No                           | No                    | Solo con su propio cargo |
 | Vehículos y directorio | Los de su casa                              | Todos (directorio)           | Todos                 | Todos                    |

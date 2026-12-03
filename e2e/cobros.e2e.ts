@@ -16,8 +16,9 @@ const PNG = Buffer.from(
 
 /** Un monto distinto en cada corrida para encontrar el pago sin confundirlo con otros. */
 function montoUnico(): { texto: string; visible: string } {
+  const lempiras = 100 + Math.floor(Math.random() * 900);
   const centavos = 10 + Math.floor(Math.random() * 89);
-  return { texto: `450.${centavos}`, visible: `L 450.${centavos}` };
+  return { texto: `${lempiras}.${centavos}`, visible: `L ${lempiras}.${centavos}` };
 }
 
 test("un residente sube su comprobante y la administración lo aprueba", async ({
@@ -30,7 +31,7 @@ test("un residente sube su comprobante y la administración lo aprueba", async (
 
   await page.getByRole("link", { name: "Pagar o subir comprobante" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pagos" })).toBeVisible();
-  await expect(page.getByLabel("Referencia")).toHaveValue(/^B13-\d{4}-\d{2}$/);
+  await expect(page.getByLabel("Referencia", { exact: true })).toHaveValue(/^B13-\d{4}-\d{2}$/);
 
   const monto = montoUnico();
   await page.getByLabel("Monto transferido (L)").fill(monto.texto);

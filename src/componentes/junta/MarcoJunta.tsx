@@ -8,6 +8,8 @@ import { MenuLateral, type ElementoMenu } from "@/componentes/navegacion/Navegac
 const OPCIONES: ElementoMenu[] = [
   { href: "/junta/", texto: "Resumen", icono: "panel" },
   { href: "/junta/descuentos/", texto: "Descuentos", icono: "descuentos" },
+  { href: "/junta/reportes/", texto: "Reportes", icono: "reportes" },
+  { href: "/junta/bitacora/", texto: "Bitácora", icono: "bitacora" },
 ];
 
 /** Marco de la Junta Directiva: barra superior y menú lateral. */
