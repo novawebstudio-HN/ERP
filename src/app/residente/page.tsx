@@ -78,9 +78,19 @@ function VistaResidente() {
         </Aviso>
       )}
       {!!casas?.length && (
-        <EnlaceBoton href="/residente/pagos/" tamano="grande" anchoCompleto>
-          Pagar o subir comprobante
-        </EnlaceBoton>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <EnlaceBoton href="/residente/pagos/" tamano="grande" anchoCompleto>
+            Pagar o subir comprobante
+          </EnlaceBoton>
+          <EnlaceBoton
+            href="/residente/visitas/"
+            tamano="grande"
+            variante="secundario"
+            anchoCompleto
+          >
+            Crear pase de visita
+          </EnlaceBoton>
+        </div>
       )}
     </>
   );
