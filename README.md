@@ -1,1 +1,96 @@
-# ERP
+# Las Colinas — Sistema Integral de Gestión Residencial
+
+App web instalable (PWA) para la Colonia Las Colinas, San Pedro Sula, Honduras:
+estado de cuenta por casa, pagos y comprobantes, descuentos aprobados por la
+Junta Directiva, pases QR para visitas y control de la garita, también sin
+conexión.
+
+- Instrucciones completas del proyecto: [`CLAUDE.md`](CLAUDE.md)
+- Arquitectura: [`docs/arquitectura.md`](docs/arquitectura.md)
+- Decisiones y datos pendientes: [`docs/decisiones-abiertas.md`](docs/decisiones-abiertas.md)
+
+## Requisitos (Mac)
+
+| Herramienta               | Para qué                        | Cómo instalar                                                                                        |
+| ------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Node.js 22 o más nuevo    | Correr la app                   | `brew install node@22` o [nodejs.org](https://nodejs.org)                                            |
+| Docker Desktop u OrbStack | Base de datos local de Supabase | [docker.com](https://www.docker.com/products/docker-desktop/) u [orbstack.dev](https://orbstack.dev) |
+| Git                       | Control de versiones            | Viene con las herramientas de Xcode (`xcode-select --install`)                                       |
+
+La herramienta de Supabase (CLI) se instala sola con el proyecto (`npx supabase`).
+
+## Instalación
+
+```bash
+git clone https://github.com/novawebstudio-HN/ERP.git las-colinas
+cd las-colinas
+npm install
+npx playwright install chromium   # navegador para las pruebas e2e
+cp .env.example .env.local
+```
+
+### Base de datos local (Supabase)
+
+Con Docker Desktop u OrbStack abierto:
+
+```bash
+npm run supabase:iniciar    # la primera vez descarga las imágenes (tarda unos minutos)
+npm run supabase:estado     # muestra la URL y las claves locales
+```
+
+Copia la **API URL** y la **Publishable key** (o _anon key_) a `.env.local`
+(`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA`).
+
+- Panel de Supabase local (Studio): <http://127.0.0.1:54323>
+- Correos de prueba (Mailpit): <http://127.0.0.1:54324>
+- Para apagarla: `npm run supabase:detener`
+
+### Correr la app
+
+```bash
+npm run dev
+```
+
+Abre <http://localhost:3000>. En modo desarrollo el service worker está
+apagado, así que el modo sin conexión solo se prueba con el build:
+
+```bash
+npm run build:pages   # build igual al de GitHub Pages (ruta /ERP)
+npm run servir        # http://localhost:4173/ERP/
+```
+
+## Comandos
+
+| Comando                                           | Qué hace                                                         |
+| ------------------------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                                     | App en modo desarrollo.                                          |
+| `npm run build`                                   | Build estático en `out/` + service worker.                       |
+| `npm run build:pages`                             | Igual, pero con la ruta `/ERP` de GitHub Pages.                  |
+| `npm run servir`                                  | Sirve `out/` como lo haría GitHub Pages.                         |
+| `npm run verificar`                               | Lint, formato, tipos y pruebas unitarias (lo mismo que el CI).   |
+| `npm run pruebas`                                 | Pruebas unitarias (Vitest).                                      |
+| `npm run pruebas:e2e`                             | Build + pruebas e2e (Playwright), incluido el modo sin conexión. |
+| `npm run formato`                                 | Da formato al código con Prettier.                               |
+| `npm run iconos`                                  | Regenera los íconos de la app en `public/iconos/`.               |
+| `npm run supabase:iniciar` / `detener` / `estado` | Supabase local.                                                  |
+
+## Publicación (GitHub Pages)
+
+Cada push a `main` publica el sitio con el flujo
+`.github/workflows/pages.yml` en <https://novawebstudio-hn.github.io/ERP/>.
+
+Configuración de una sola vez en GitHub:
+
+1. **Settings → Pages → Source:** elegir **GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables:** crear
+   `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA` con los
+   datos del proyecto de Supabase (son valores públicos, no secretos).
+
+## Seguridad
+
+- Nunca subas `.env.local` ni ninguna clave secreta. El repositorio es público.
+- La clave pública de Supabase puede estar en el navegador: la protección real
+  son las políticas RLS de la base de datos.
+- La clave `service_role` y la clave privada de firma de los QR solo viven como
+  secretos de las Edge Functions de Supabase.
+- CI: lint, tipos, pruebas, CodeQL (análisis de seguridad) y Dependabot.

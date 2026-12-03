@@ -1,0 +1,28 @@
+# Dependabot: propone actualizaciones de dependencias cada semana.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Tegucigalpa
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+    groups:
+      dependencias-menores:
+        update-types: [minor, patch]
+    ignore:
+      # Playwright se fija a mano: la versión debe coincidir con el navegador instalado.
+      - dependency-name: "@playwright/test"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Tegucigalpa
+    commit-message:
+      prefix: "ci"

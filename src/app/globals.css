@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de diseño de Las Colinas (ver CLAUDE.md, sección 7).
+ * Se usan como clases de Tailwind: bg-primario, text-texto, bg-alerta-fondo, etc.
+ */
+@theme {
+  --color-primario: #1f6b4f;
+  --color-primario-oscuro: #17533d;
+  --color-fondo: #f4f6f3;
+  --color-superficie: #ffffff;
+  --color-borde: #d9dfd9;
+  --color-texto: #14211b;
+  --color-texto-secundario: #56625b;
+  --color-alerta-fondo: #fde7d3;
+  --color-alerta-texto: #8a3a06;
+  --color-exito-fondo: #ddefe6;
+  --color-exito-texto: #14503a;
+  --color-garita: #111a16;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+}

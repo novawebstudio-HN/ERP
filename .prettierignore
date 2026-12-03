@@ -1,0 +1,10 @@
+.next/
+out/
+.sw-temporal/
+playwright-report/
+test-results/
+node_modules/
+package-lock.json
+supabase/.temp/
+supabase/config.jsonc
+public/iconos/
