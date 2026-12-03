@@ -64,6 +64,12 @@ jobs:
       - run: npm ci
       - name: Instalar Chromium para Playwright
         run: npx playwright install --with-deps chromium
+      # Supabase local completo (Auth, API, Edge Functions y buzón de correo de
+      # prueba) para las pruebas de acceso: entrar, MFA e invitaciones.
+      - name: Levantar Supabase local
+        run: npx supabase start -x studio,imgproxy,vector,logflare,realtime,supavisor,postgres-meta,storage-api
+      - name: Conectar el build al Supabase local (.env.local)
+        run: npm run supabase:entorno
       - name: Build estático y pruebas e2e
         run: npm run pruebas:e2e
       - name: Guardar el reporte si algo falla
