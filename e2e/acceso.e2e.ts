@@ -52,6 +52,8 @@ test("el guardia ve el directorio sin montos y no puede abrir la administración
   await entrar(page, guardia.correo, guardia.contrasena);
 
   await expect(page).toHaveURL(/\/garita\/$/);
+  await expect(page.getByText(/^Actualizado:/)).toBeVisible();
+  await page.getByRole("link", { name: "Buscar" }).click();
   await page.getByLabel("Casa, placa o nombre").fill("HAB1234");
   const lista = page.getByRole("list", { name: "Casas encontradas" });
   await expect(lista).toContainText("B-14");

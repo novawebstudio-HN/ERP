@@ -155,3 +155,17 @@ export async function firmarComoJunta(nombreRegla: string, cargo: CargoJunta) {
     decision: "aprobar",
   });
 }
+
+/** Entradas y salidas registradas con un pase (vistas con la clave de servicio). */
+export async function eventosDelPase(paseId: string) {
+  return (await servicio(
+    `/rest/v1/eventos_acceso?select=direccion,sin_conexion,requiere_revision,motivo_revision&pase_id=eq.${paseId}`,
+    undefined,
+    "GET",
+  )) as {
+    direccion: string;
+    sin_conexion: boolean;
+    requiere_revision: boolean;
+    motivo_revision: string | null;
+  }[];
+}

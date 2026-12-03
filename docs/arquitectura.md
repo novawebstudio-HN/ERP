@@ -27,8 +27,9 @@
    deciden las políticas RLS y las funciones de Postgres. La protección de rutas
    en la interfaz es solo comodidad, no seguridad.
 3. **Lo que necesita secretos va en Edge Functions.** Ejemplos: firmar los pases
-   QR con la clave privada Ed25519, enviar invitaciones con la clave
-   `service_role` y procesar el extracto del BAC.
+   QR con la clave privada Ed25519 (guardada cifrada en Supabase Vault, ver
+   [`garita.md`](garita.md)), enviar invitaciones con la clave `service_role` y
+   procesar el extracto del BAC.
 4. **Sin conexión.** El service worker (`src/sw/sw.ts`) guarda en el dispositivo
    los archivos de la app al instalarla. No guarda respuestas de Supabase. La
    garita guardará pases, revocaciones y eventos en IndexedDB (H5).

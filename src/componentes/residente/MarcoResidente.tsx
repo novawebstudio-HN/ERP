@@ -8,6 +8,7 @@ import { NavegacionInferior, type ElementoMenu } from "@/componentes/navegacion/
 const SECCIONES: ElementoMenu[] = [
   { href: "/residente/", texto: "Inicio", icono: "inicio" },
   { href: "/residente/pagos/", texto: "Pagos", icono: "pagos" },
+  { href: "/residente/visitas/", texto: "Visitas", icono: "visitas" },
 ];
 
 /** Marco de las pantallas del residente (celular primero, barra inferior). */

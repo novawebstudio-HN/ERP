@@ -1,111 +1,237 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { EncabezadoApp } from "@/componentes/acceso/EncabezadoApp";
-import { Cargando } from "@/componentes/acceso/PantallaAcceso";
-import { RutaProtegida } from "@/componentes/acceso/RutaProtegida";
+import { useCallback, useState, type FormEvent } from "react";
+import { useGarita } from "@/componentes/garita/ContextoGarita";
+import { EscanerQR, leerQRDeArchivo } from "@/componentes/garita/EscanerQR";
 import { Aviso } from "@/componentes/ui/Aviso";
-import { Campo } from "@/componentes/ui/Campo";
+import { Boton } from "@/componentes/ui/Boton";
+import { CampoAreaTexto } from "@/componentes/ui/Campo";
 import { EncabezadoPagina } from "@/componentes/ui/EncabezadoPagina";
-import { obtenerClienteSupabase } from "@/lib/supabase/cliente";
-import type { BaseDeDatos } from "@/lib/supabase/tipos";
+import { unirClases } from "@/lib/clases";
+import { formatearFechaHora } from "@/lib/formato";
+import {
+  registrarEvento,
+  validarCodigo,
+  type Direccion,
+  type ResultadoValidacion,
+} from "@/lib/garita/almacen";
+import { describirPase, TEXTO_FIRMA_INVALIDA, type Pase } from "@/lib/garita/pase";
 
-type CasaDirectorio = BaseDeDatos["public"]["Functions"]["directorio_garita"]["Returns"][number];
-
-export default function InicioGarita() {
-  return (
-    <RutaProtegida rol="guardia">
-      <div className="tema-garita min-h-dvh bg-garita text-garita-texto">
-        <EncabezadoApp rol="guardia" tema="oscuro" />
-        <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6">
-          <DirectorioGarita />
-        </main>
-      </div>
-    </RutaProtegida>
-  );
+/** El QR puede traer el token solo o el enlace del pase (…/pase/#token). */
+function extraerToken(texto: string): string {
+  const limpio = texto.trim();
+  const almohadilla = limpio.indexOf("#");
+  return almohadilla >= 0 ? limpio.slice(almohadilla + 1) : limpio;
 }
 
-function simplificar(texto: string): string {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[\s-]+/g, "");
-}
+export default function EscanearGarita() {
+  const { bd, guardiaId, enLinea, avisarCambio } = useGarita();
+  const [direccion, setDireccion] = useState<Direccion>("entrada");
+  const [resultado, setResultado] = useState<ResultadoValidacion | null>(null);
+  const [manual, setManual] = useState("");
+  const [registrado, setRegistrado] = useState<string | null>(null);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
 
-/**
- * Directorio de la garita: casa, contacto principal y placas. Viene de la
- * función directorio_garita(), que nunca entrega montos, teléfonos ni correos.
- */
-function DirectorioGarita() {
-  const [casas, setCasas] = useState<CasaDirectorio[] | null>(null);
-  const [error, setError] = useState(false);
-  const [texto, setTexto] = useState("");
-
-  useEffect(() => {
-    void obtenerClienteSupabase()
-      .rpc("directorio_garita")
-      .then(({ data, error: errorConsulta }) => {
-        if (errorConsulta) setError(true);
-        else setCasas([...data].sort((a, b) => a.codigo.localeCompare(b.codigo)));
-      });
-  }, []);
-
-  const consulta = simplificar(texto);
-  const resultados = (casas ?? []).filter(
-    (casa) =>
-      !consulta ||
-      simplificar(casa.codigo).includes(consulta) ||
-      simplificar(casa.contacto_principal ?? "").includes(consulta) ||
-      casa.placas.some((placa) => simplificar(placa).includes(consulta)),
+  const validar = useCallback(
+    async (texto: string) => {
+      setRegistrado(null);
+      setErrorFoto(null);
+      setResultado(await validarCodigo(bd, extraerToken(texto), new Date(), direccion));
+    },
+    [bd, direccion],
   );
+
+  async function validarManual(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (manual.trim()) await validar(manual);
+  }
+
+  async function validarFoto(archivo: File | undefined) {
+    if (!archivo) return;
+    const texto = await leerQRDeArchivo(archivo).catch(() => null);
+    if (!texto) {
+      setResultado(null);
+      setErrorFoto("No se encontró un código QR en la foto. Intenta con otra más clara.");
+      return;
+    }
+    await validar(texto);
+  }
+
+  async function registrar(pase: Pase) {
+    await registrarEvento(bd, {
+      guardiaId,
+      direccion,
+      casaId: pase.casaId,
+      codigoCasa: pase.codigoCasa,
+      descripcion: describirPase(pase),
+      paseId: pase.jti,
+      usoUnico: pase.usoUnico,
+      enLinea,
+    });
+    setResultado(null);
+    setManual("");
+    setRegistrado(
+      `${direccion === "entrada" ? "Entrada" : "Salida"} registrada: casa ${pase.codigoCasa}.` +
+        (enLinea ? "" : " Se enviará al volver la conexión."),
+    );
+    avisarCambio();
+  }
 
   return (
     <>
       <EncabezadoPagina
         tema="oscuro"
-        titulo="Buscar casa"
-        descripcion="Por código de casa, placa o nombre del contacto."
+        titulo="Escanear pase"
+        descripcion="La firma del pase se revisa en este celular: funciona también sin internet."
       />
-      <Campo
-        tema="oscuro"
-        etiqueta="Casa, placa o nombre"
-        type="search"
-        autoComplete="off"
-        placeholder="Ej. B-14 o HAB1234"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-      />
-      {error && (
-        <Aviso tipo="peligro" anunciar>
-          No se pudo cargar el directorio. Revisa la conexión.
+
+      <fieldset className="grid grid-cols-2 gap-2">
+        <legend className="sr-only">Tipo de registro</legend>
+        {(["entrada", "salida"] as const).map((opcion) => (
+          <label
+            key={opcion}
+            className={unirClases(
+              "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border text-lg font-semibold",
+              direccion === opcion
+                ? "border-garita-acento bg-garita-acento text-garita"
+                : "border-garita-borde bg-garita-superficie",
+            )}
+          >
+            <input
+              type="radio"
+              name="direccion"
+              value={opcion}
+              checked={direccion === opcion}
+              onChange={() => {
+                setDireccion(opcion);
+                setResultado(null);
+              }}
+              className="sr-only"
+            />
+            {opcion === "entrada" ? "Entrada" : "Salida"}
+          </label>
+        ))}
+      </fieldset>
+
+      {registrado && (
+        <Aviso tipo="exito" anunciar>
+          {registrado}
         </Aviso>
       )}
-      {!casas && !error && <Cargando />}
-      {casas && (
-        <ul className="flex flex-col gap-3" aria-label="Casas encontradas">
-          {resultados.map((casa) => (
-            <li
-              key={casa.casa_id}
-              className="rounded-xl border border-garita-borde bg-garita-superficie p-4"
-            >
-              <p className="font-titulo text-2xl font-semibold">{casa.codigo}</p>
-              <p>{casa.contacto_principal || "Sin contacto registrado"}</p>
-              <p className="text-garita-texto-secundario">
-                {casa.placas.length > 0
-                  ? `Placas: ${casa.placas.join(", ")}`
-                  : "Sin vehículos registrados"}
-              </p>
-            </li>
-          ))}
-          {resultados.length === 0 && (
-            <li className="text-garita-texto-secundario">No hay casas que coincidan.</li>
+
+      {resultado ? (
+        <ResultadoPase
+          resultado={resultado}
+          direccion={direccion}
+          alRegistrar={(pase) => void registrar(pase)}
+          alCancelar={() => setResultado(null)}
+        />
+      ) : (
+        <>
+          <EscanerQR alLeer={(texto) => void validar(texto)} />
+          <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-garita-borde bg-garita-superficie px-4 font-semibold">
+            Leer desde una foto
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              onChange={(e) => void validarFoto(e.target.files?.[0])}
+            />
+          </label>
+          {errorFoto && (
+            <Aviso tipo="alerta" anunciar>
+              {errorFoto}
+            </Aviso>
           )}
-        </ul>
+          <details className="rounded-xl border border-garita-borde bg-garita-superficie p-4">
+            <summary className="min-h-11 cursor-pointer content-center font-semibold">
+              Escribir o pegar el código
+            </summary>
+            <form onSubmit={validarManual} className="mt-3 flex flex-col gap-3">
+              <CampoAreaTexto
+                tema="oscuro"
+                etiqueta="Código del pase"
+                ayuda="Si el QR no se puede leer, pega aquí el enlace o el código que recibió la visita."
+                value={manual}
+                onChange={(e) => setManual(e.target.value)}
+              />
+              <Boton type="submit" variante="acento">
+                Validar código
+              </Boton>
+            </form>
+          </details>
+        </>
       )}
-      <p className="text-sm text-garita-texto-secundario">
-        El escáner de pases QR (también sin conexión) se agrega en la etapa de la garita.
-      </p>
     </>
+  );
+}
+
+function ResultadoPase({
+  resultado,
+  direccion,
+  alRegistrar,
+  alCancelar,
+}: {
+  resultado: ResultadoValidacion;
+  direccion: Direccion;
+  alRegistrar: (pase: Pase) => void;
+  alCancelar: () => void;
+}) {
+  const puedePasar = resultado.tipo === "pase" && resultado.decision.puedePasar;
+  const motivo =
+    resultado.tipo === "firma"
+      ? TEXTO_FIRMA_INVALIDA[resultado.firma.motivo]
+      : resultado.decision.puedePasar
+        ? null
+        : resultado.decision.texto;
+
+  return (
+    <section
+      aria-label="Resultado del pase"
+      className={unirClases(
+        "flex flex-col gap-4 rounded-xl border-4 p-5",
+        puedePasar
+          ? "border-exito-texto bg-exito-fondo text-exito-texto"
+          : "border-peligro bg-peligro-fondo text-peligro-texto",
+      )}
+    >
+      <p role="alert" className="font-titulo text-3xl font-bold">
+        {puedePasar ? (direccion === "entrada" ? "Puede pasar" : "Puede salir") : "No pasar"}
+      </p>
+      {motivo && <p className="text-lg font-semibold">{motivo}</p>}
+      {resultado.tipo === "pase" && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
+          <dt className="font-semibold">Casa</dt>
+          <dd>{resultado.pase.codigoCasa}</dd>
+          <dt className="font-semibold">Pase</dt>
+          <dd>
+            {describirPase(resultado.pase)}
+            {resultado.pase.usoUnico ? " (un solo uso)" : ""}
+          </dd>
+          {resultado.pase.placa && (
+            <>
+              <dt className="font-semibold">Placa</dt>
+              <dd>{resultado.pase.placa}</dd>
+            </>
+          )}
+          <dt className="font-semibold">Vale</dt>
+          <dd>
+            {formatearFechaHora(resultado.pase.validoDesde)} a{" "}
+            {formatearFechaHora(resultado.pase.validoHasta)}
+          </dd>
+        </dl>
+      )}
+      <div className="flex flex-wrap gap-3">
+        {resultado.tipo === "pase" && resultado.decision.puedePasar && (
+          <Boton tamano="grande" onClick={() => alRegistrar(resultado.pase)}>
+            Registrar {direccion === "entrada" ? "entrada" : "salida"}
+          </Boton>
+        )}
+        <Boton tamano="grande" variante="secundario" onClick={alCancelar}>
+          {puedePasar ? "Cancelar" : "Escanear otro"}
+        </Boton>
+      </div>
+    </section>
   );
 }

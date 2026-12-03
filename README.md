@@ -102,6 +102,7 @@ Configuración de una sola vez en GitHub:
 - Nunca subas `.env.local` ni ninguna clave secreta. El repositorio es público.
 - La clave pública de Supabase puede estar en el navegador: la protección real
   son las políticas RLS de la base de datos.
-- La clave `service_role` y la clave privada de firma de los QR solo viven como
-  secretos de las Edge Functions de Supabase.
+- La clave `service_role` solo vive en las Edge Functions de Supabase. La clave
+  privada de firma de los QR está cifrada en Supabase Vault y solo la lee la
+  Edge Function `firmar-pase` (ver `docs/garita.md`).
 - CI: lint, tipos, pruebas, CodeQL (análisis de seguridad) y Dependabot.

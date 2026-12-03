@@ -63,6 +63,10 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
 | `anular_cargo(cargo, motivo)`              | Administración                  | Anula un cargo cobrado por error; lo pagado vuelve a saldo a favor.                        |
 | `enviar_regla_a_firmas(regla)`             | Administración                  | Pasa un borrador a "esperando firmas". Desde ahí ya no se edita.                           |
 | `vencer_reglas_descuento()`                | Tarea diaria                    | Marca como vencidas las reglas activas cuya vigencia terminó.                              |
+| `emitir_pase_residente(casa?)`             | Residente                       | Devuelve su pase personal vigente o emite uno nuevo (vale `vigencia_pase_residente_dias`). |
+| `datos_para_firmar_pase(pase)`             | Edge Function `firmar-pase`     | Datos del pase a firmar, si quien llama puede obtenerlo (su casa, o la administración).    |
+| `estado_garita()`                          | Guardia, administración, Junta  | Revocados, usados y visitas esperadas para validar sin conexión. Sin montos.               |
+| `marcar_evento_revisado(evento, nota)`     | Administración                  | Cierra la revisión de un movimiento marcado por el sistema (nota obligatoria).             |
 
 ### Descuentos: multifirma
 
@@ -76,6 +80,24 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
   aplica al generar los cargos, **antes** del saldo a favor. Porcentaje sobre el
   monto del cargo; monto fijo por cada cargo. Nunca más de lo que el cargo debe.
 - `descuentos_aplicados` no se escribe a mano: solo lo llenan estas funciones.
+
+### Garita: pases QR y modo sin conexión
+
+Detalle completo en [`garita.md`](garita.md).
+
+- El residente crea pases de **visita** de su casa (insert con RLS) y pide su
+  pase de **residente** con `emitir_pase_residente`. Ninguno puede alargar la
+  vigencia de un pase: solo revocarlo (columnas `revocado_en` y motivo).
+- Los eventos (`eventos_acceso`) los inserta el guardia a su nombre. Un trigger
+  pone la hora de sincronización y decide si **requieren revisión**: pase de un
+  solo uso usado dos veces (se marcan las dos entradas), pase revocado o fuera de
+  vigencia, o reloj del celular adelantado. Nadie edita eventos: la revisión se
+  cierra con `marcar_evento_revisado`.
+- Al terminar una residencia, sus pases de residente se revocan (al momento y
+  con la tarea diaria `revocar-pases-sin-residencia`).
+- La clave privada Ed25519 está cifrada en **Supabase Vault** y solo la lee la
+  Edge Function con la clave `service_role` (`claves_firma_pases`). Las claves
+  públicas están en `configuracion.pases_claves_publicas`.
 
 ### Cobros: cómo se mueve el dinero
 
