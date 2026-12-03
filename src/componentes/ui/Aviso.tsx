@@ -29,7 +29,7 @@ export function Aviso({
   return (
     <div
       role={anunciar ? (tipo === "peligro" ? "alert" : "status") : undefined}
-      className={unirClases("rounded-xl px-4 py-3", clases[tipo], className)}
+      className={unirClases("rounded-lg px-4 py-3", clases[tipo], className)}
     >
       {titulo && <p className="font-semibold">{titulo}</p>}
       {children && <div className={titulo ? "mt-1" : undefined}>{children}</div>}

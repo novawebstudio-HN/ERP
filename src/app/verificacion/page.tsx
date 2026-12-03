@@ -152,7 +152,7 @@ function FlujoVerificacion({ alTerminar }: { alTerminar: () => Promise<void> }) 
             <img
               src={estado.qr}
               alt="Código QR para agregar Las Colinas a tu app autenticadora"
-              className="mt-3 size-48 rounded-xl border border-borde bg-white p-2"
+              className="mt-3 size-48 rounded-lg border border-borde bg-white p-2"
             />
           </li>
           <li>
@@ -160,7 +160,7 @@ function FlujoVerificacion({ alTerminar }: { alTerminar: () => Promise<void> }) 
             <code
               aria-label="Clave para escribir a mano"
               data-clave-totp={estado.secreto}
-              className="mt-2 block rounded-xl bg-primario-suave px-3 py-2 font-mono text-base break-all"
+              className="mt-2 block rounded-lg bg-primario-suave px-3 py-2 font-mono text-base break-all"
             >
               {estado.secreto.replace(/(.{4})/g, "$1 ").trim()}
             </code>

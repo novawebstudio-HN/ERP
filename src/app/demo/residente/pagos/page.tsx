@@ -17,9 +17,9 @@ export default function PagosResidente() {
     <>
       <EncabezadoPagina titulo="Pagos" descripcion="Tus cuotas, tus comprobantes y tu historial." />
 
-      <div className="flex items-center justify-between rounded-2xl bg-alerta-fondo p-4 text-alerta-texto">
+      <div className="flex items-center justify-between rounded-xl bg-alerta-fondo p-4 text-alerta-texto">
         <p className="font-medium">Por pagar este mes</p>
-        <p className="text-2xl font-bold">{formatearLempiras(porPagar)}</p>
+        <p className="text-2xl font-semibold">{formatearLempiras(porPagar)}</p>
       </div>
 
       <FormularioComprobante />

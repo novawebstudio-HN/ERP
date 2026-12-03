@@ -43,12 +43,15 @@ body {
   background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--font-sans);
+  /* Cifras del mismo ancho: los montos se alinean en tablas y tarjetas. */
+  font-variant-numeric: tabular-nums;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-titulo);
+  letter-spacing: -0.015em;
 }
 
 /* Foco visible y claro para quien navega con teclado. */

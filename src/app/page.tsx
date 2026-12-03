@@ -25,7 +25,7 @@ export default function Entrada() {
   }, [sesion, router]);
 
   return (
-    <PantallaAcceso titulo="Entrar" descripcion="Sistema Integral de Gestión Residencial">
+    <PantallaAcceso titulo="Entrar" descripcion="Usa el correo y la contraseña de tu cuenta.">
       {sesion.estado === "sin-configurar" && (
         <Aviso tipo="info" titulo="El inicio de sesión todavía no está disponible">
           Mientras se configura el servidor de la colonia, puedes recorrer la demostración con datos

@@ -47,10 +47,7 @@ function VistaResidente() {
 
   return (
     <>
-      <EncabezadoPagina
-        titulo={`Hola, ${acceso.nombre}`}
-        descripcion="Este es el estado de tu casa."
-      />
+      <EncabezadoPagina titulo={acceso.nombre} descripcion="Estado de cuenta de tu casa." />
       {error && (
         <Aviso tipo="peligro" anunciar>
           No se pudo cargar el estado de tu casa. Revisa tu conexión e intenta de nuevo.
@@ -84,9 +81,9 @@ function VistaResidente() {
 
 function Dato({ titulo, centavos }: { titulo: string; centavos: number | null }) {
   return (
-    <div className="rounded-xl bg-fondo p-3">
+    <div className="rounded-lg bg-fondo p-3">
       <dt className="text-sm text-texto-secundario">{titulo}</dt>
-      <dd className="text-xl font-bold">{formatearLempiras(centavos ?? 0)}</dd>
+      <dd className="text-xl font-semibold">{formatearLempiras(centavos ?? 0)}</dd>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function EscanerQr() {
     return (
       <>
         <div
-          className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center overflow-hidden rounded-3xl bg-black"
+          className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center overflow-hidden rounded-2xl bg-black"
           aria-label="Vista de la cámara (simulada)"
           role="img"
         >
@@ -48,11 +48,11 @@ export function EscanerQr() {
     <>
       <section
         aria-labelledby="resultado-lectura"
-        className="rounded-3xl border-4 border-garita-acento bg-garita-superficie p-5"
+        className="rounded-2xl border-4 border-garita-acento bg-garita-superficie p-5"
       >
         <div className="flex items-center gap-3 text-garita-acento">
           <Icono nombre="verificado" className="size-10" />
-          <h2 id="resultado-lectura" className="text-3xl font-bold">
+          <h2 id="resultado-lectura" className="text-3xl font-semibold">
             Pase válido
           </h2>
         </div>

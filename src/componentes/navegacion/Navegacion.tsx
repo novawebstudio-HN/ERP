@@ -71,7 +71,7 @@ export function NavegacionGarita({ elementos }: { elementos: ElementoMenu[] }) {
                 href={elemento.href}
                 aria-current={activa ? "page" : undefined}
                 className={unirClases(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-center text-sm font-semibold",
+                  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border px-1 text-center text-sm font-semibold",
                   activa
                     ? "border-garita-acento bg-garita-acento text-garita"
                     : "border-garita-borde bg-garita-superficie text-garita-texto hover:border-garita-acento",
@@ -102,7 +102,7 @@ export function MenuLateral({ elementos }: { elementos: ElementoMenu[] }) {
                 href={elemento.href}
                 aria-current={activa ? "page" : undefined}
                 className={unirClases(
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium",
+                  "flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium",
                   activa ? "bg-primario text-white" : "text-texto hover:bg-primario-suave",
                 )}
               >

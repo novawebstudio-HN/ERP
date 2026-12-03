@@ -32,7 +32,7 @@ export function CampoArchivo({
       </span>
       <div
         className={unirClases(
-          "flex min-h-11 flex-wrap items-center gap-3 rounded-xl border border-borde bg-superficie px-3 py-2",
+          "flex min-h-11 flex-wrap items-center gap-3 rounded-lg border border-borde bg-superficie px-3 py-2",
           "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primario",
         )}
       >

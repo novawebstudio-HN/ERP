@@ -41,13 +41,13 @@ export function Insignia({ estado, texto, multilinea = false, className }: Props
   return (
     <span
       className={unirClases(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-medium",
-        multilinea ? "rounded-xl" : "rounded-full whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium",
+        !multilinea && "whitespace-nowrap",
         estilo.clases,
         className,
       )}
     >
-      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" />
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
       {texto ?? estilo.texto}
     </span>
   );

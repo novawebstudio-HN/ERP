@@ -28,23 +28,30 @@ export function useEnLinea(): boolean {
 /**
  * Muestra con claridad si la app está "En línea" o "Sin conexión".
  * La garita lo necesita para saber si está validando contra el servidor o solo
- * localmente (ver CLAUDE.md, sección 6, "Pases QR y garita").
+ * localmente (ver CLAUDE.md, sección 6, "Pases QR y garita"); allí se usa el
+ * tamaño "grande". En las demás pantallas es discreto.
  */
-export function IndicadorConexion() {
+export function IndicadorConexion({ tamano = "compacto" }: { tamano?: "compacto" | "grande" }) {
   const enLinea = useEnLinea();
+  const grande = tamano === "grande";
 
   return (
     <p
       role="status"
       aria-live="polite"
       className={
-        "inline-flex min-h-11 items-center self-start gap-2 rounded-full px-4 text-sm font-medium " +
+        "inline-flex items-center self-start rounded-md font-medium " +
+        (grande ? "min-h-11 gap-2 px-3 text-sm " : "gap-1.5 px-2 py-1 text-xs ") +
         (enLinea ? "bg-exito-fondo text-exito-texto" : "bg-alerta-fondo text-alerta-texto")
       }
     >
       <span
         aria-hidden="true"
-        className={"size-2.5 rounded-full " + (enLinea ? "bg-exito-texto" : "bg-alerta-texto")}
+        className={
+          "rounded-full " +
+          (grande ? "size-2.5 " : "size-1.5 ") +
+          (enLinea ? "bg-exito-texto" : "bg-alerta-texto")
+        }
       />
       {enLinea ? "En línea" : "Sin conexión"}
     </p>

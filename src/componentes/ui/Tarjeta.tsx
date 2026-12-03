@@ -23,7 +23,7 @@ export function Tarjeta({
   return (
     <section
       className={unirClases(
-        "rounded-2xl border p-4 sm:p-5",
+        "rounded-xl border p-4 sm:p-5",
         oscuro ? "border-garita-borde bg-garita-superficie" : "border-borde bg-superficie",
         className,
       )}

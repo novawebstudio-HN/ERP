@@ -31,7 +31,7 @@ test("un residente entra, ve el estado de su casa y sale", async ({ page }) => {
   await entrar(page, rosa.correo, rosa.contrasena);
 
   await expect(page).toHaveURL(/\/residente\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Hola, Residente E2E" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Residente E2E" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Casa B-14" })).toBeVisible();
 
   await page.getByRole("button", { name: "Salir" }).click();

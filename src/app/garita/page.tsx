@@ -87,9 +87,9 @@ function DirectorioGarita() {
           {resultados.map((casa) => (
             <li
               key={casa.casa_id}
-              className="rounded-2xl border border-garita-borde bg-garita-superficie p-4"
+              className="rounded-xl border border-garita-borde bg-garita-superficie p-4"
             >
-              <p className="font-titulo text-2xl font-bold">{casa.codigo}</p>
+              <p className="font-titulo text-2xl font-semibold">{casa.codigo}</p>
               <p>{casa.contacto_principal || "Sin contacto registrado"}</p>
               <p className="text-garita-texto-secundario">
                 {casa.placas.length > 0

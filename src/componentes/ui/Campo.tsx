@@ -20,7 +20,7 @@ interface PropsComunes {
 
 const clasesControl = (tema: Tema, conError: boolean) =>
   unirClases(
-    "block min-h-11 w-full rounded-xl border px-3 py-2 text-base",
+    "block min-h-11 w-full rounded-lg border px-3 py-2 text-base",
     tema === "oscuro"
       ? "border-garita-borde bg-garita text-garita-texto placeholder:text-garita-texto-secundario"
       : "border-borde bg-superficie text-texto placeholder:text-texto-secundario",

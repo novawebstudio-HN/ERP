@@ -62,3 +62,18 @@
 - Pruebas e2e: `e2e/*.e2e.ts`.
 - Montos en centavos de lempira (enteros). Zona horaria de negocio:
   `America/Tegucigalpa`.
+
+## Imagen de la app
+
+- **Marca:** el techo de una casa sobre dos curvas de nivel (las colinas). Está
+  en `src/componentes/ui/Logo.tsx` (`Marca` y `Logo`) y el mismo dibujo genera
+  los íconos de la PWA con `npm run iconos` (`scripts/generar-iconos.mjs`). Si
+  se cambia uno, se cambia el otro.
+- **Íconos:** [Lucide](https://lucide.dev) (`lucide-react`), de trazo uniforme.
+  Se usan solo a través de `src/componentes/ui/Icono.tsx`, por nombre en
+  español (`<Icono nombre="pagos" />`); para agregar uno, se suma al mapa de
+  ese archivo.
+- **Estilo:** esquinas poco redondeadas (`rounded-lg` en botones y campos,
+  `rounded-xl` en tarjetas), color solo donde comunica un estado (la cifra o la
+  insignia, no la tarjeta entera), títulos en peso semibold y cifras tabulares
+  para que los montos se alineen.

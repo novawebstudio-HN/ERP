@@ -17,7 +17,7 @@ export function EncabezadoPagina({
   return (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{titulo}</h1>
+        <h1 className="text-2xl font-semibold sm:text-[1.75rem]">{titulo}</h1>
         {descripcion && (
           <p
             className={unirClases(

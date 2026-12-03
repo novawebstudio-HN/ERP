@@ -37,10 +37,10 @@ export function BuscadorCasas() {
         {resultados.map((casa) => (
           <li
             key={casa.codigo}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-garita-borde bg-garita-superficie p-4"
+            className="flex items-center justify-between gap-3 rounded-xl border border-garita-borde bg-garita-superficie p-4"
           >
             <div>
-              <p className="font-titulo text-2xl font-bold">{casa.codigo}</p>
+              <p className="font-titulo text-2xl font-semibold">{casa.codigo}</p>
               <p className="text-garita-texto-secundario">{casa.contacto}</p>
             </div>
             <div className="text-right">

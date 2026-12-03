@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NavegacionInferior, type ElementoMenu } from "@/componentes/navegacion/Navegacion";
 import { FranjaDemo } from "@/componentes/ui/FranjaDemo";
+import { Logo } from "@/componentes/ui/Logo";
 import { residenteDemo } from "@/datos-demo";
 
 const secciones: ElementoMenu[] = [
@@ -15,11 +16,8 @@ export default function DisenoResidente({ children }: { children: React.ReactNod
       <FranjaDemo />
       <div className="border-b border-borde bg-superficie">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-2">
-          <Link
-            href="/demo/"
-            className="flex min-h-11 items-center font-titulo text-lg font-bold text-primario"
-          >
-            Las Colinas
+          <Link href="/demo/" className="flex min-h-11 items-center">
+            <Logo subtitulo={null} />
           </Link>
           <p className="text-sm text-texto-secundario">
             Casa <strong className="text-base text-texto">{residenteDemo.casa}</strong>
