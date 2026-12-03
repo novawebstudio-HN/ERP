@@ -9,7 +9,7 @@ import type { BaseDeDatos } from "./tipos";
  * políticas RLS de la base de datos, no esta clave.
  *
  * La clave de servicio (service_role) y la clave privada de firma de los QR
- * NUNCA van aquí: solo viven en las Edge Functions de Supabase.
+ * NUNCA van aquí: solo las usan las Edge Functions de Supabase.
  */
 let cliente: SupabaseClient<BaseDeDatos> | null = null;
 

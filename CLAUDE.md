@@ -34,17 +34,17 @@ Principios que no se negocian:
 
 ## 3. Stack
 
-| Capa                | Tecnología                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend            | Next.js 16 (App Router) con **exportación estática** (`output: "export"`) + TypeScript (strict) + Tailwind CSS 4                                                                            |
-| PWA                 | Web App Manifest + service worker con Serwist (`src/sw/sw.ts`, compilado después del build)                                                                                                 |
-| Backend             | Supabase: Postgres, Auth (con MFA TOTP), Storage, Edge Functions, pg_cron                                                                                                                   |
-| Lógica con secretos | Supabase Edge Functions (firma de QR, invitaciones, procesamiento del extracto). No hay servidor de Next.js.                                                                                |
-| Offline (garita)    | IndexedDB (Dexie) + verificación local de QR firmados                                                                                                                                       |
-| Firma de QR         | Ed25519 con `jose` (clave privada solo en Edge Functions; la pública va en la app del guardia)                                                                                              |
-| Pruebas             | Vitest (unitarias, `*.prueba.ts(x)`), pgTAP o pruebas SQL para RLS, Playwright (e2e, `e2e/*.e2e.ts`)                                                                                        |
-| CI                  | GitHub Actions: lint, tipos, pruebas, e2e, CodeQL (SAST), Dependabot                                                                                                                        |
-| Deploy              | GitHub Pages (`https://novawebstudio-hn.github.io/ERP/`) + Supabase (proyecto de producción y uno de staging). Cloudflare Pages queda como alternativa (ver `docs/decisiones-abiertas.md`). |
+| Capa                | Tecnología                                                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend            | Next.js 16 (App Router) con **exportación estática** (`output: "export"`) + TypeScript (strict) + Tailwind CSS 4                                                                             |
+| PWA                 | Web App Manifest + service worker con Serwist (`src/sw/sw.ts`, compilado después del build)                                                                                                  |
+| Backend             | Supabase: Postgres, Auth (con MFA TOTP), Storage, Edge Functions, pg_cron                                                                                                                    |
+| Lógica con secretos | Supabase Edge Functions (firma de QR, invitaciones, procesamiento del extracto). No hay servidor de Next.js.                                                                                 |
+| Offline (garita)    | IndexedDB (Dexie) + verificación local de QR firmados                                                                                                                                        |
+| Firma de QR         | Ed25519 (JWT `EdDSA`). Clave privada cifrada en Supabase Vault, solo la lee la Edge Function `firmar-pase`; la pública la guarda la app del guardia y verifica con `jose` (`docs/garita.md`) |
+| Pruebas             | Vitest (unitarias, `*.prueba.ts(x)`), pgTAP o pruebas SQL para RLS, Playwright (e2e, `e2e/*.e2e.ts`)                                                                                         |
+| CI                  | GitHub Actions: lint, tipos, pruebas, e2e, CodeQL (SAST), Dependabot                                                                                                                         |
+| Deploy              | GitHub Pages (`https://novawebstudio-hn.github.io/ERP/`) + Supabase (proyecto de producción y uno de staging). Cloudflare Pages queda como alternativa (ver `docs/decisiones-abiertas.md`).  |
 
 Desarrollo local con **Supabase CLI** (`npx supabase`) y migraciones versionadas en `supabase/migrations`.
 
