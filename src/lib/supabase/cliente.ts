@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { BaseDeDatos } from "./tipos";
 
 /**
  * Cliente de Supabase para el navegador.
@@ -10,9 +11,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * La clave de servicio (service_role) y la clave privada de firma de los QR
  * NUNCA van aquí: solo viven en las Edge Functions de Supabase.
  */
-let cliente: SupabaseClient | null = null;
+let cliente: SupabaseClient<BaseDeDatos> | null = null;
 
-export function obtenerClienteSupabase(): SupabaseClient {
+export function obtenerClienteSupabase(): SupabaseClient<BaseDeDatos> {
   if (cliente) return cliente;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -25,7 +26,7 @@ export function obtenerClienteSupabase(): SupabaseClient {
     );
   }
 
-  cliente = createClient(url, clavePublica, {
+  cliente = createClient<BaseDeDatos>(url, clavePublica, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,

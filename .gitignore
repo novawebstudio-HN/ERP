@@ -32,3 +32,6 @@ AGENTS.md
 npm-debug.log*
 .vscode/
 .idea/
+
+# Copias de trabajo de agentes de Claude Code
+.claude/worktrees/

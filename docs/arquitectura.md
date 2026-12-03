@@ -37,17 +37,18 @@
 
 ## Estructura de carpetas
 
-| Carpeta                | Contenido                                              |
-| ---------------------- | ------------------------------------------------------ |
-| `src/app/`             | Páginas (App Router).                                  |
-| `src/componentes/`     | Componentes de interfaz reutilizables.                 |
-| `src/lib/`             | Configuración y clientes (por ejemplo Supabase).       |
-| `src/sw/`              | Service worker (se compila aparte, después del build). |
-| `supabase/migrations/` | Migraciones SQL versionadas (desde el H1).             |
-| `supabase/tests/`      | Pruebas SQL de RLS (desde el H1).                      |
-| `e2e/`                 | Pruebas de punta a punta con Playwright.               |
-| `scripts/`             | Scripts de build, servidor estático e íconos.          |
-| `docs/`                | Documentación del proyecto.                            |
+| Carpeta                | Contenido                                                 |
+| ---------------------- | --------------------------------------------------------- |
+| `src/app/`             | Páginas (App Router).                                     |
+| `src/componentes/`     | Componentes de interfaz reutilizables.                    |
+| `src/lib/`             | Configuración y clientes (por ejemplo Supabase).          |
+| `src/sw/`              | Service worker (se compila aparte, después del build).    |
+| `supabase/migrations/` | Migraciones SQL versionadas. Ver `docs/base-de-datos.md`. |
+| `supabase/tests/`      | Pruebas pgTAP de estructura y permisos por rol.           |
+| `supabase/seed.sql`    | Datos ficticios para la base local.                       |
+| `e2e/`                 | Pruebas de punta a punta con Playwright.                  |
+| `scripts/`             | Scripts de build, servidor estático e íconos.             |
+| `docs/`                | Documentación del proyecto.                               |
 
 ## Convenciones
 
