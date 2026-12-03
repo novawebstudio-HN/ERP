@@ -1,26 +1,20 @@
 "use client";
 
-import { EncabezadoApp } from "@/componentes/acceso/EncabezadoApp";
-import { RutaProtegida } from "@/componentes/acceso/RutaProtegida";
 import {
   IndicadoresColonia,
   TablaEstadoCasas,
   useEstadoColonia,
 } from "@/componentes/cobros/EstadoColonia";
+import { MarcoJunta } from "@/componentes/junta/MarcoJunta";
 import { Aviso } from "@/componentes/ui/Aviso";
 import { EncabezadoPagina } from "@/componentes/ui/EncabezadoPagina";
 import { useAcceso } from "@/lib/acceso/sesion";
 
 export default function InicioJunta() {
   return (
-    <RutaProtegida rol="junta">
-      <div className="min-h-dvh">
-        <EncabezadoApp rol="junta" />
-        <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
-          <VistaJunta />
-        </main>
-      </div>
-    </RutaProtegida>
+    <MarcoJunta>
+      <VistaJunta />
+    </MarcoJunta>
   );
 }
 
