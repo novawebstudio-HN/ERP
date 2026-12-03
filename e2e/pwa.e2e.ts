@@ -5,7 +5,7 @@ test("la página de inicio carga en español", async ({ page }) => {
   await expect(page).toHaveTitle("Las Colinas");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-HN");
   await expect(page.getByRole("heading", { level: 1, name: "Entrar" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver la demostración" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "¿Olvidaste tu contraseña?" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "En línea" })).toBeVisible();
 });
 
