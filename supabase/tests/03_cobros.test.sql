@@ -181,10 +181,12 @@ select results_eq(
   $$ values (45000) $$,
   'Diciembre sigue pendiente'
 );
+-- El orden entre los dos cargos del mismo mes no importa: uno recibe el abono.
 select ok(
-  exists (select 1 from public.cargos
-           where casa_id = (select b12 from ids) and periodo = '2026-11-01' and estado = 'parcial'),
-  'Un cargo de noviembre queda en pago parcial'
+  (select array_agg(estado::text order by estado::text) from public.cargos
+    where casa_id = (select b12 from ids) and periodo = '2026-11-01')
+  in (array['pagado', 'pendiente'], array['parcial', 'pendiente']),
+  'Noviembre queda con un abono (un cargo pagado o en pago parcial)'
 );
 select throws_ok(
   $$ select public.registrar_efectivo((select b12 from ids), 0) $$,
