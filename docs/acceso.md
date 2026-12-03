@@ -73,28 +73,48 @@ No usa librerías externas (habla con la API de Supabase con `fetch`).
   - la administración registra su MFA, invita a una vecina y la vecina crea su
     contraseña desde el correo y ve su casa.
 
-## Configurar el proyecto de Supabase en la nube (una sola vez)
+## Proyecto de Supabase en la nube (producción)
 
-Mientras no exista, el sitio de GitHub Pages muestra solo la demostración
-(`/demo/`) y avisa que el inicio de sesión no está disponible.
+- Proyecto: **`las-colinas`** (ref `kfwbalrqwxqabrtyjgcw`), región `us-east-1`,
+  plan gratis. Creado el 2026-12-03 en la organización de Supabase de Eduardo.
+- API: `https://kfwbalrqwxqabrtyjgcw.supabase.co`.
+- Las 9 migraciones de `supabase/migrations` están aplicadas con las mismas
+  versiones que los archivos (así `npx supabase db push` solo aplica las nuevas).
+  **No** se cargó `seed.sql`: en producción no hay datos ficticios.
+- La función `invitar-usuario` está publicada.
+- GitHub Pages compila con la URL y la clave **publicable** de este proyecto
+  (`.github/workflows/pages.yml`). Son valores públicos: van dentro del
+  JavaScript del navegador y la seguridad la dan las políticas RLS. Si se crean
+  variables del repositorio con el mismo nombre, esas mandan.
 
-1. Crear el proyecto en <https://supabase.com> **a nombre de la colonia** (plan
-   gratis). Región sugerida: la más cercana (Estados Unidos, este).
-2. Aplicar las migraciones: `npx supabase link --project-ref <ref>` y
-   `npx supabase db push`. **No** cargar `seed.sql` (son datos ficticios).
-3. **Authentication → Sign In / Providers:** desactivar _Allow new users to sign up_.
-4. **Authentication → Multi-Factor:** activar **TOTP** (gratis en todos los planes).
-5. **Authentication → URL Configuration:**
+### Ajustes que se hacen en el panel de Supabase (una sola vez)
+
+Estos ajustes de Auth no se pueden hacer desde el código; se hacen en
+<https://supabase.com/dashboard/project/kfwbalrqwxqabrtyjgcw>.
+
+1. **Authentication → Sign In / Providers:** desactivar _Allow new users to sign up_.
+   Nadie se registra por su cuenta: solo por invitación.
+2. **Authentication → URL Configuration:**
    - Site URL: `https://novawebstudio-hn.github.io/ERP/`
    - Redirect URLs: `https://novawebstudio-hn.github.io/ERP/**`
-6. **Authentication → Email Templates:** copiar `supabase/plantillas/invitacion.html`
-   (_Invite user_) y `recuperacion.html` (_Reset password_), con sus asuntos.
-7. **Authentication → SMTP:** configurar un proveedor de correo (ver decisión #11).
-   El correo incluido en Supabase solo envía unos pocos correos por hora.
-8. Publicar la función: `npx supabase functions deploy invitar-usuario`.
-9. En GitHub, **Settings → Secrets and variables → Actions → Variables:** crear
-   `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA` (valores
-   públicos). El siguiente push a `main` publica la app conectada.
-10. Crear la primera cuenta de administración desde el panel de Supabase
-    (Authentication → Users → Invite) y asignarle el rol con el editor SQL:
-    `insert into public.roles_usuario (perfil_id, rol) values ('<id>', 'administrador');`
+3. **Authentication → Emails → Templates:** pegar `supabase/plantillas/invitacion.html`
+   en _Invite user_ (asunto: «Invitación a Las Colinas») y `recuperacion.html` en
+   _Reset password_ (asunto: «Cambia tu contraseña de Las Colinas»).
+4. **Authentication → Policies / Passwords:** longitud mínima 10, con letras y números.
+5. **Authentication → Multi-Factor:** confirmar que **TOTP** esté activado.
+6. **Authentication → SMTP:** configurar un proveedor de correo (decisión #11).
+   El correo incluido en Supabase envía muy pocos correos por hora y, en
+   proyectos nuevos, solo a los correos de los miembros de la organización.
+
+### Primera cuenta de administración
+
+1. En **Authentication → Users → Invite user**, invitar el correo de la persona.
+2. Asignarle el rol en el **SQL Editor**:
+
+   ```sql
+   insert into public.roles_usuario (perfil_id, rol)
+   select id, 'administrador' from public.perfiles where correo = '<correo>';
+   ```
+
+3. La persona abre el correo, crea su contraseña y, al entrar, registra su app
+   autenticadora (MFA). Desde ahí ya puede crear las casas e invitar a los demás.

@@ -23,10 +23,12 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
       NEXT_PUBLIC_RUTA_BASE: /${{ github.event.repository.name }}
-      # Valores públicos (no secretos): se definen en Settings → Secrets and
-      # variables → Actions → Variables. La seguridad la dan las políticas RLS.
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA: ${{ vars.NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA }}
+      # Proyecto de producción de Supabase. Son valores PÚBLICOS (van dentro del
+      # JavaScript que descarga el navegador); la seguridad la dan las políticas
+      # RLS. Si se definen variables del repositorio con el mismo nombre
+      # (Settings → Secrets and variables → Actions → Variables), esas mandan.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kfwbalrqwxqabrtyjgcw.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA: ${{ vars.NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA || 'sb_publishable_o9_SctEUbXAN_LA5CTw6dg_lqHzLFPm' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

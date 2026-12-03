@@ -28,8 +28,7 @@ export default function Entrada() {
     <PantallaAcceso titulo="Entrar" descripcion="Usa el correo y la contraseña de tu cuenta.">
       {sesion.estado === "sin-configurar" && (
         <Aviso tipo="info" titulo="El inicio de sesión todavía no está disponible">
-          Mientras se configura el servidor de la colonia, puedes recorrer la demostración con datos
-          ficticios.
+          La conexión con el servidor de la colonia no está configurada. Avisa a la administración.
         </Aviso>
       )}
       {sesion.estado === "error" && (
@@ -39,13 +38,6 @@ export default function Entrada() {
       )}
       {sesion.estado === "sin-sesion" && <FormularioEntrar />}
       {(sesion.estado === "cargando" || sesion.estado === "listo") && <Cargando />}
-
-      <p className="text-texto-secundario">
-        ¿Quieres ver cómo funciona?{" "}
-        <Link href="/demo/" className="font-semibold text-primario underline">
-          Ver la demostración
-        </Link>
-      </p>
     </PantallaAcceso>
   );
 }

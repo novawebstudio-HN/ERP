@@ -14,8 +14,8 @@ import type { BaseDeDatos } from "./tipos";
 let cliente: SupabaseClient<BaseDeDatos> | null = null;
 
 /**
- * true si la app tiene a qué Supabase conectarse. En GitHub Pages, mientras no
- * exista el proyecto en la nube, es false y solo se ve la demostración.
+ * true si la app tiene a qué Supabase conectarse. Las variables se fijan al
+ * compilar (en GitHub Pages salen de las variables del repositorio).
  */
 export function supabaseConfigurado(): boolean {
   return Boolean(

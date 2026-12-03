@@ -107,3 +107,34 @@ test("la administración pasa por la verificación en dos pasos e invita a una v
   await expect(telefono.getByRole("heading", { name: "Casa B-15" })).toBeVisible();
   await contexto.close();
 });
+
+test("la administración crea un bloque de casas y marca una desocupada", async ({ page }) => {
+  const admin = await crearUsuario({ rol: "administrador", nombre: "Casas E2E" });
+  await entrar(page, admin.correo, admin.contrasena);
+  const clave = await page.getByLabel("Clave para escribir a mano").getAttribute("data-clave-totp");
+  await page.getByLabel("Código de 6 dígitos").fill(codigoTotp(clave!));
+  await page.getByRole("button", { name: "Verificar" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Personas y accesos" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Casas" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Casas" })).toBeVisible();
+
+  // Un bloque con nombre único para que las dos pantallas de prueba no choquen.
+  const bloque = `Z${Date.now().toString().slice(-6)}`;
+  await page.getByLabel("Bloque", { exact: true }).fill(bloque);
+  await page.getByLabel("Hasta el número").fill("3");
+  await expect(page.getByText(`Se crearán 3: ${bloque}-01 … ${bloque}-03`)).toBeVisible();
+  await page.getByRole("button", { name: "Crear bloque" }).click();
+  await expect(page.getByText(`Se crearon 3 casas del bloque ${bloque}.`)).toBeVisible();
+
+  // Repetir el mismo bloque no duplica nada.
+  await page.getByLabel("Hasta el número").fill("3");
+  await page.getByRole("button", { name: "Crear bloque" }).click();
+  await expect(page.getByText("Se crearon 0 casas")).toBeVisible();
+  await expect(page.getByText("3 ya existían y no se tocaron.")).toBeVisible();
+
+  await page.getByRole("button", { name: `Marcar la casa ${bloque}-02 como desocupada` }).click();
+  await expect(
+    page.getByRole("button", { name: `Marcar la casa ${bloque}-02 como ocupada` }),
+  ).toBeVisible();
+});

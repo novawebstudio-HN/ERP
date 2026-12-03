@@ -93,9 +93,9 @@ Cada push a `main` publica el sitio con el flujo
 Configuración de una sola vez en GitHub:
 
 1. **Settings → Pages → Source:** elegir **GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables:** crear
-   `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA` con los
-   datos del proyecto de Supabase (son valores públicos, no secretos).
+2. El sitio se conecta al proyecto de producción de Supabase (`las-colinas`);
+   la URL y la clave publicable ya vienen en el flujo (son valores públicos).
+   Los ajustes de Auth del panel de Supabase están en `docs/acceso.md`.
 
 ## Seguridad
 
