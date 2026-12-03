@@ -51,9 +51,10 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
 
 ### Funciones públicas
 
-| Función               | Quién                           | Qué devuelve                                                         |
-| --------------------- | ------------------------------- | -------------------------------------------------------------------- |
-| `directorio_garita()` | Guardia, administración y Junta | Casas con contacto principal y placas, **sin** teléfonos ni correos. |
+| Función               | Quién                           | Qué devuelve                                                           |
+| --------------------- | ------------------------------- | ---------------------------------------------------------------------- |
+| `directorio_garita()` | Guardia, administración y Junta | Casas con contacto principal y placas, **sin** teléfonos ni correos.   |
+| `puede_administrar()` | Cualquier sesión                | `true` solo para la administración con MFA (la usa `invitar-usuario`). |
 
 ## Quién puede hacer qué
 
