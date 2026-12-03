@@ -1,0 +1,34 @@
+# Dependencias
+/node_modules
+
+# Pruebas
+/coverage
+/playwright-report
+/test-results
+
+# Next.js y build estático
+/.next/
+/out/
+/build
+/.sw-temporal/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno: nunca se suben (solo la plantilla .env.example)
+.env*
+!.env.example
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Archivo de instrucciones que Next.js regenera solo (está en inglés);
+# su contenido está resumido en español en CLAUDE.md.
+AGENTS.md
+
+# Sistema y editores
+.DS_Store
+*.pem
+npm-debug.log*
+.vscode/
+.idea/
