@@ -9,11 +9,16 @@ const OPCIONES: ElementoMenu[] = [
   { href: "/admin/", texto: "Panel", icono: "panel" },
   { href: "/admin/transferencias/", texto: "Transferencias", icono: "bandeja" },
   { href: "/admin/efectivo/", texto: "Efectivo", icono: "efectivo" },
+  { href: "/admin/conciliacion/", texto: "Conciliación", icono: "verificado" },
   { href: "/admin/descuentos/", texto: "Descuentos", icono: "descuentos" },
   { href: "/admin/garita/", texto: "Garita", icono: "escanear" },
   { href: "/admin/casas/", texto: "Casas", icono: "inicio" },
   { href: "/admin/personas/", texto: "Personas", icono: "personas" },
   { href: "/admin/conceptos/", texto: "Cobros y ajustes", icono: "pagos" },
+  { href: "/admin/reportes/", texto: "Reportes", icono: "reportes" },
+  { href: "/admin/cierres/", texto: "Cierre de mes", icono: "lista" },
+  { href: "/admin/importar/", texto: "Importar", icono: "registrar" },
+  { href: "/admin/bitacora/", texto: "Bitácora", icono: "bitacora" },
 ];
 
 /**

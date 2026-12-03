@@ -19,6 +19,8 @@ interface Transferencia {
   id: string;
   monto_centavos: number;
   referencia: string | null;
+  referencia_banco: string | null;
+  verificado_banco_en: string | null;
   ruta_comprobante: string | null;
   estado: Enumerado<"estado_pago">;
   enviado_en: string;
@@ -29,7 +31,7 @@ interface Transferencia {
 }
 
 const COLUMNAS =
-  "id, monto_centavos, referencia, ruta_comprobante, estado, enviado_en, revisado_en, motivo_rechazo, casas(codigo), perfiles!pagos_enviado_por_fkey(nombre_completo)";
+  "id, monto_centavos, referencia, referencia_banco, verificado_banco_en, ruta_comprobante, estado, enviado_en, revisado_en, motivo_rechazo, casas(codigo), perfiles!pagos_enviado_por_fkey(nombre_completo)";
 
 /** Los comprobantes se ven con enlaces firmados que vencen en 10 minutos. */
 const DURACION_ENLACE_SEGUNDOS = 600;
@@ -178,6 +180,8 @@ export default function BandejaTransferencias() {
                     <dl className="grid grid-cols-2 gap-2 text-sm">
                       <dt className="text-texto-secundario">Referencia</dt>
                       <dd className="font-medium">{pago.referencia || "—"}</dd>
+                      <dt className="text-texto-secundario">Referencia del banco</dt>
+                      <dd className="font-medium">{pago.referencia_banco || "—"}</dd>
                       <dt className="text-texto-secundario">Monto</dt>
                       <dd className="font-medium">{formatearLempiras(pago.monto_centavos)}</dd>
                     </dl>
@@ -220,10 +224,22 @@ export default function BandejaTransferencias() {
                     {pago.motivo_rechazo ? ` · ${pago.motivo_rechazo}` : ""}
                   </p>
                 </div>
-                <Insignia
-                  estado={INSIGNIA_PAGO[pago.estado]}
-                  texto={TEXTO_ESTADO_PAGO[pago.estado]}
-                />
+                <div className="flex flex-wrap gap-2">
+                  <Insignia
+                    estado={INSIGNIA_PAGO[pago.estado]}
+                    texto={TEXTO_ESTADO_PAGO[pago.estado]}
+                  />
+                  {pago.estado === "aprobado" && (
+                    <Insignia
+                      estado={pago.verificado_banco_en ? "valido" : "pendiente"}
+                      texto={
+                        pago.verificado_banco_en
+                          ? "Verificado con el banco"
+                          : "Sin respaldo del banco"
+                      }
+                    />
+                  )}
+                </div>
               </li>
             ))}
           </ul>

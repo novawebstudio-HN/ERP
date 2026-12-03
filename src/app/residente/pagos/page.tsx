@@ -140,8 +140,13 @@ function FormularioComprobante({
     cuenta.pendiente_centavos ? centavosATexto(cuenta.pendiente_centavos) : "",
   );
   const [referencia, setReferencia] = useState(sugerida);
+  const [referenciaBanco, setReferenciaBanco] = useState("");
   const [archivo, setArchivo] = useState<File | null>(null);
-  const [errores, setErrores] = useState<{ monto?: string; archivo?: string }>({});
+  const [errores, setErrores] = useState<{
+    monto?: string;
+    archivo?: string;
+    referenciaBanco?: string;
+  }>({});
   const [resultado, setResultado] = useState<{ tipo: "exito" | "peligro"; texto: string } | null>(
     null,
   );
@@ -152,14 +157,27 @@ function FormularioComprobante({
     evento.preventDefault();
     setResultado(null);
     const centavos = lempirasACentavos(monto);
+    const numeroBanco = referenciaBanco.replace(/\D/g, "");
     const nuevos = {
+      referenciaBanco:
+        referenciaBanco.trim() && (numeroBanco.length < 4 || numeroBanco.length > 20)
+          ? "Escribe solo el número de referencia del banco (de 4 a 20 dígitos)."
+          : undefined,
       monto: centavos ? undefined : "Escribe el monto que transferiste, por ejemplo 450.00.",
       archivo: archivo
         ? (revisarComprobante(archivo) ?? undefined)
         : "Adjunta la foto o el PDF del comprobante.",
     };
     setErrores(nuevos);
-    if (nuevos.monto || nuevos.archivo || !centavos || !archivo || !cuenta.casa_id) return;
+    if (
+      nuevos.monto ||
+      nuevos.archivo ||
+      nuevos.referenciaBanco ||
+      !centavos ||
+      !archivo ||
+      !cuenta.casa_id
+    )
+      return;
 
     setEnviando(true);
     const cliente = obtenerClienteSupabase();
@@ -180,6 +198,7 @@ function FormularioComprobante({
       monto_centavos: centavos,
       metodo: "transferencia",
       referencia: referencia.trim() || sugerida,
+      referencia_banco: numeroBanco || null,
       ruta_comprobante: ruta,
       enviado_por: acceso.usuarioId,
     });
@@ -196,6 +215,7 @@ function FormularioComprobante({
       texto: "¡Listo! Tu comprobante quedó en revisión. Te avisaremos aquí cuando se apruebe.",
     });
     setArchivo(null);
+    setReferenciaBanco("");
     setClaveArchivo((v) => v + 1);
     alEnviar();
   }
@@ -223,6 +243,15 @@ function FormularioComprobante({
             autoComplete="off"
             value={referencia}
             onChange={(e) => setReferencia(e.target.value)}
+          />
+          <Campo
+            etiqueta="Número de referencia del banco (opcional)"
+            ayuda="Sale en el comprobante como «Referencia» o «Autorización». Con él tu pago se confirma solo con el extracto del banco."
+            inputMode="numeric"
+            autoComplete="off"
+            value={referenciaBanco}
+            error={errores.referenciaBanco}
+            onChange={(e) => setReferenciaBanco(e.target.value)}
           />
           <CampoArchivo
             key={claveArchivo}

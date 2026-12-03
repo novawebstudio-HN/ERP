@@ -39,7 +39,7 @@ Principios que no se negocian:
 | Frontend            | Next.js 16 (App Router) con **exportación estática** (`output: "export"`) + TypeScript (strict) + Tailwind CSS 4                                                                             |
 | PWA                 | Web App Manifest + service worker con Serwist (`src/sw/sw.ts`, compilado después del build)                                                                                                  |
 | Backend             | Supabase: Postgres, Auth (con MFA TOTP), Storage, Edge Functions, pg_cron                                                                                                                    |
-| Lógica con secretos | Supabase Edge Functions (firma de QR, invitaciones, procesamiento del extracto). No hay servidor de Next.js.                                                                                 |
+| Lógica con secretos | Supabase Edge Functions (firma de QR, invitaciones). El extracto del BAC se lee en el navegador y la base lo revisa de nuevo (`importar_extracto`). No hay servidor de Next.js.              |
 | Offline (garita)    | IndexedDB (Dexie) + verificación local de QR firmados                                                                                                                                        |
 | Firma de QR         | Ed25519 (JWT `EdDSA`). Clave privada cifrada en Supabase Vault, solo la lee la Edge Function `firmar-pase`; la pública la guarda la app del guardia y verifica con `jose` (`docs/garita.md`) |
 | Pruebas             | Vitest (unitarias, `*.prueba.ts(x)`), pgTAP o pruebas SQL para RLS, Playwright (e2e, `e2e/*.e2e.ts`)                                                                                         |
@@ -102,7 +102,7 @@ Montos en **centavos de lempira (integer)**. Fechas en `timestamptz`; la zona ho
 - Efectivo en oficina: solo el administrador lo registra. Se aprueba al instante y emite un recibo numerado que se puede enviar por WhatsApp o correo.
 - Se permiten pagos adelantados y abonos parciales.
 - Las anulaciones requieren motivo y revierten las asignaciones del pago.
-- **Recibido no es verificado.** Que el administrador apruebe un comprobante no prueba que el dinero llegó. Una transferencia queda verificada cuando un movimiento del extracto del BAC la respalda. El panel muestra ambos estados y sugiere coincidencias, pero no las confirma solo.
+- **Recibido no es verificado.** Que el administrador apruebe un comprobante no prueba que el dinero llegó. Una transferencia queda verificada cuando un movimiento del extracto del BAC la respalda. Las coincidencias exactas (mismo monto y mismo número de referencia del banco, con una sola opción posible) se confirman solas; las demás se muestran como sugerencias que la administración confirma. Un par que alguien deshizo nunca se vuelve a unir solo.
 - **Un mes cerrado no se modifica.** Las correcciones entran como ajuste en el mes siguiente.
 
 **Descuentos (multifirma)**
