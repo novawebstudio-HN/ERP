@@ -24,3 +24,15 @@ export async function entrarComoAdministracion(page: Page, nombre: string) {
   await expect(page.getByRole("heading", { level: 1, name: "Panel" })).toBeVisible();
   return admin;
 }
+
+/** Entra con una cuenta que necesita MFA (Junta) y registra la app autenticadora. */
+export async function entrarConMfa(page: Page, correo: string, contrasena: string) {
+  await entrar(page, correo, contrasena);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Verificación en dos pasos" }),
+  ).toBeVisible();
+  const clave = await page.getByLabel("Clave para escribir a mano").getAttribute("data-clave-totp");
+  expect(clave).toBeTruthy();
+  await page.getByLabel("Código de 6 dígitos").fill(codigoTotp(clave!));
+  await page.getByRole("button", { name: "Verificar" }).click();
+}

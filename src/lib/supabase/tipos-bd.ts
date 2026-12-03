@@ -1093,6 +1093,7 @@ export type Database = {
           placas: string[];
         }[];
       };
+      enviar_regla_a_firmas: { Args: { p_regla: string }; Returns: undefined };
       generar_cargos_del_mes: { Args: { p_periodo?: string }; Returns: number };
       puede_administrar: { Args: Record<PropertyKey, never>; Returns: boolean };
       rechazar_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
@@ -1103,6 +1104,7 @@ export type Database = {
           pago_id: string;
         }[];
       };
+      vencer_reglas_descuento: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       alcance_descuento: "todas" | "concepto" | "casas";

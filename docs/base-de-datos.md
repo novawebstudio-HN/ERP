@@ -61,6 +61,21 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
 | `registrar_efectivo(casa, centavos, nota)` | Administración                  | Registra efectivo aprobado al instante y emite el recibo numerado (sin huecos).            |
 | `anular_pago(pago, motivo)`                | Administración                  | Anula un pago aprobado: sus cargos vuelven a deber. El recibo se conserva.                 |
 | `anular_cargo(cargo, motivo)`              | Administración                  | Anula un cargo cobrado por error; lo pagado vuelve a saldo a favor.                        |
+| `enviar_regla_a_firmas(regla)`             | Administración                  | Pasa un borrador a "esperando firmas". Desde ahí ya no se edita.                           |
+| `vencer_reglas_descuento()`                | Tarea diaria                    | Marca como vencidas las reglas activas cuya vigencia terminó.                              |
+
+### Descuentos: multifirma
+
+- La administración crea la regla **en borrador** (solo los borradores se
+  editan) y la envía a firmas con `enviar_regla_a_firmas`.
+- Cada miembro de la Junta firma **con su propio usuario, su propio cargo y
+  MFA** (una firma por cargo). Un trigger activa la regla al llegar la tercera
+  aprobación y la rechaza con el primer rechazo (que exige comentario).
+- Una regla activa, rechazada o vencida no se edita ni recibe más firmas.
+- Al activarse se aplica a los cargos de su vigencia que aún deben; cada mes se
+  aplica al generar los cargos, **antes** del saldo a favor. Porcentaje sobre el
+  monto del cargo; monto fijo por cada cargo. Nunca más de lo que el cargo debe.
+- `descuentos_aplicados` no se escribe a mano: solo lo llenan estas funciones.
 
 ### Cobros: cómo se mueve el dinero
 

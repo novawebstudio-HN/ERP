@@ -89,10 +89,16 @@ export function NavegacionGarita({ elementos }: { elementos: ElementoMenu[] }) {
 }
 
 /** Menú lateral de administración: columna en escritorio, fila que se apila en el celular. */
-export function MenuLateral({ elementos }: { elementos: ElementoMenu[] }) {
+export function MenuLateral({
+  elementos,
+  etiqueta = "Administración",
+}: {
+  elementos: ElementoMenu[];
+  etiqueta?: string;
+}) {
   const esActiva = useRutaActiva(elementos);
   return (
-    <nav aria-label="Administración">
+    <nav aria-label={etiqueta}>
       <ul className="flex flex-wrap gap-1 lg:flex-col">
         {elementos.map((elemento) => {
           const activa = esActiva(elemento.href);

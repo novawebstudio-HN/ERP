@@ -99,3 +99,59 @@ export async function enlaceDelCorreo(correo: string): Promise<string> {
   }
   throw new Error(`No llegó ningún correo a ${correo}`);
 }
+
+type CargoJunta = "presidente" | "secretario" | "tesorero";
+
+/**
+ * Pone una cuenta nueva en un cargo de la Junta. Como solo puede haber una
+ * persona activa por cargo, desactiva a quien lo tenía y devuelve una función
+ * para dejarlo todo como estaba al terminar la prueba.
+ */
+export async function crearMiembroJunta(cargo: CargoJunta, nombre: string) {
+  const anteriores = (await servicio(
+    `/rest/v1/roles_usuario?rol=eq.junta&activo=eq.true&cargo_junta=eq.${cargo}`,
+    { activo: false },
+    "PATCH",
+  )) as { id: string }[];
+  const correo = correoUnico("junta");
+  const usuario = (await servicio("/auth/v1/admin/users", {
+    email: correo,
+    password: CONTRASENA_PRUEBA,
+    email_confirm: true,
+    user_metadata: { nombre_completo: nombre },
+  })) as { id: string };
+  await servicio("/rest/v1/roles_usuario", {
+    perfil_id: usuario.id,
+    rol: "junta",
+    cargo_junta: cargo,
+  });
+
+  async function restaurar() {
+    await servicio(`/rest/v1/roles_usuario?perfil_id=eq.${usuario.id}`, { activo: false }, "PATCH");
+    for (const { id } of anteriores) {
+      await servicio(`/rest/v1/roles_usuario?id=eq.${id}`, { activo: true }, "PATCH");
+    }
+  }
+  return { id: usuario.id, correo, contrasena: CONTRASENA_PRUEBA, restaurar };
+}
+
+/** Registra la firma de quien ocupa hoy un cargo de la Junta (sin pasar por la pantalla). */
+export async function firmarComoJunta(nombreRegla: string, cargo: CargoJunta) {
+  const [regla] = (await servicio(
+    `/rest/v1/reglas_descuento?select=id&nombre=eq.${encodeURIComponent(nombreRegla)}`,
+    undefined,
+    "GET",
+  )) as { id: string }[];
+  const [miembro] = (await servicio(
+    `/rest/v1/roles_usuario?select=perfil_id&rol=eq.junta&activo=eq.true&cargo_junta=eq.${cargo}`,
+    undefined,
+    "GET",
+  )) as { perfil_id: string }[];
+  if (!regla || !miembro) throw new Error(`No se pudo firmar ${nombreRegla} como ${cargo}`);
+  await servicio("/rest/v1/firmas_descuento", {
+    regla_id: regla.id,
+    cargo_junta: cargo,
+    perfil_id: miembro.perfil_id,
+    decision: "aprobar",
+  });
+}
