@@ -33,6 +33,8 @@ actualiza aquí con la fecha y quién lo decidió.
 | 25  | Saldos de antes de usar la app                                                   | No se importan saldos viejos: el importador solo crea casas y residentes                         | Pendiente: ¿se cargan deudas o saldos a favor anteriores? Depende de la muestra de n.º 8.                                   |
 | 26  | Ventana de fechas para conciliar                                                 | El depósito puede ser de hasta 60 días antes o 3 días después del reporte                        | Provisional (decidido por Claude el 2026-12-03). Ajustable en la función `privado.fecha_compatible`.                        |
 | 27  | Número de referencia del banco en el formulario del residente                    | Campo opcional (4 a 20 dígitos); sin él la transferencia solo se sugiere                         | Decidido por Claude el 2026-12-03: el CSV del BAC no trae la descripción que escribe el residente. Avisar a Eduardo.        |
+| 28  | ¿Conciliar con otros bancos además del BAC?                                      | Solo el BAC                                                                                      | **Decidido** por Eduardo el 2026-12-03: otros bancos quedan para después.                                                   |
+| 29  | ¿Con qué entra cada persona a la app?                                            | Su correo es su usuario                                                                          | **Decidido** por Eduardo el 2026-12-03.                                                                                     |
 
 ## Nota A: GitHub Pages frente a Cloudflare Pages
 
