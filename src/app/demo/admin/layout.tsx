@@ -3,8 +3,8 @@ import { MenuLateral, type ElementoMenu } from "@/componentes/navegacion/Navegac
 import { FranjaDemo } from "@/componentes/ui/FranjaDemo";
 
 const opciones: ElementoMenu[] = [
-  { href: "/admin/", texto: "Panel", icono: "panel" },
-  { href: "/admin/transferencias/", texto: "Transferencias", icono: "bandeja" },
+  { href: "/demo/admin/", texto: "Panel", icono: "panel" },
+  { href: "/demo/admin/transferencias/", texto: "Transferencias", icono: "bandeja" },
 ];
 
 const proximamente = [
@@ -24,7 +24,7 @@ export default function DisenoAdmin({ children }: { children: React.ReactNode })
         <aside className="flex flex-col gap-4 lg:w-60 lg:shrink-0">
           <div>
             <Link
-              href="/"
+              href="/demo/"
               className="flex min-h-11 items-center font-titulo text-xl font-bold text-primario"
             >
               Las Colinas

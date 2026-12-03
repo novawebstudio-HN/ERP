@@ -32,5 +32,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "out", ".sw-temporal", "src/sw"]
+  "exclude": ["node_modules", "out", ".sw-temporal", "src/sw", "supabase/functions/*/index.ts"]
 }

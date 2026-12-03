@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.prueba.{ts,tsx}"],
+    include: ["src/**/*.prueba.{ts,tsx}", "supabase/functions/**/*.prueba.ts"],
     setupFiles: ["./vitest.preparacion.ts"],
   },
 });

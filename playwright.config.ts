@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// Datos del Supabase local (los escribe `npm run supabase:entorno`).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 // Las pruebas e2e corren contra el build estático (out/), igual que en
 // GitHub Pages, con la misma ruta base /ERP.

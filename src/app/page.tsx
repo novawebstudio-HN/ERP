@@ -1,73 +1,114 @@
+"use client";
+
 import Link from "next/link";
-import { IndicadorConexion } from "@/componentes/IndicadorConexion";
-import { FranjaDemo } from "@/componentes/ui/FranjaDemo";
-import { Icono, type NombreIcono } from "@/componentes/ui/Icono";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Cargando, PantallaAcceso } from "@/componentes/acceso/PantallaAcceso";
+import { Aviso } from "@/componentes/ui/Aviso";
+import { Boton } from "@/componentes/ui/Boton";
+import { Campo } from "@/componentes/ui/Campo";
+import { destinoTrasEntrar } from "@/lib/acceso/destino";
+import { mensajeDeError } from "@/lib/acceso/mensajes";
+import { useSesion } from "@/lib/acceso/sesion";
+import { obtenerClienteSupabase } from "@/lib/supabase/cliente";
 
-const vistas: Array<{ href: string; titulo: string; descripcion: string; icono: NombreIcono }> = [
-  {
-    href: "/residente/",
-    titulo: "Residente",
-    descripcion: "Estado de cuenta, pagos y pases de visita.",
-    icono: "inicio",
-  },
-  {
-    href: "/garita/",
-    titulo: "Garita",
-    descripcion: "Escanear pases, buscar casas y registrar visitas.",
-    icono: "escanear",
-  },
-  {
-    href: "/admin/",
-    titulo: "Administración",
-    descripcion: "Indicadores, estado por casa y transferencias.",
-    icono: "panel",
-  },
-];
+/**
+ * Página principal: inicio de sesión. Si ya hay una sesión abierta, manda a la
+ * persona a su vista según su rol.
+ */
+export default function Entrada() {
+  const sesion = useSesion();
+  const router = useRouter();
 
-/** Mientras no hay inicio de sesión, la portada deja elegir qué vista ver. */
-export default function Inicio() {
+  useEffect(() => {
+    if (sesion.estado === "listo") router.replace(destinoTrasEntrar(sesion.acceso));
+  }, [sesion, router]);
+
   return (
-    <>
-      <FranjaDemo />
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 py-10">
-        <header className="flex flex-col gap-3">
-          <p className="text-sm font-medium tracking-wide text-texto-secundario uppercase">
-            Colonia Las Colinas · San Pedro Sula
-          </p>
-          <h1 className="text-3xl font-bold text-primario">Las Colinas</h1>
-          <p className="text-lg text-texto-secundario">Sistema Integral de Gestión Residencial</p>
-        </header>
+    <PantallaAcceso titulo="Entrar" descripcion="Sistema Integral de Gestión Residencial">
+      {sesion.estado === "sin-configurar" && (
+        <Aviso tipo="info" titulo="El inicio de sesión todavía no está disponible">
+          Mientras se configura el servidor de la colonia, puedes recorrer la demostración con datos
+          ficticios.
+        </Aviso>
+      )}
+      {sesion.estado === "error" && (
+        <Aviso tipo="peligro" anunciar>
+          {sesion.mensaje}
+        </Aviso>
+      )}
+      {sesion.estado === "sin-sesion" && <FormularioEntrar />}
+      {(sesion.estado === "cargando" || sesion.estado === "listo") && <Cargando />}
 
-        <IndicadorConexion />
+      <p className="text-texto-secundario">
+        ¿Quieres ver cómo funciona?{" "}
+        <Link href="/demo/" className="font-semibold text-primario underline">
+          Ver la demostración
+        </Link>
+      </p>
+    </PantallaAcceso>
+  );
+}
 
-        <section aria-labelledby="titulo-vistas" className="flex flex-col gap-3">
-          <h2 id="titulo-vistas" className="text-xl font-semibold">
-            Ver como
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {vistas.map((vista) => (
-              <li key={vista.href}>
-                <Link
-                  href={vista.href}
-                  className="flex min-h-20 items-center gap-4 rounded-2xl border border-borde bg-superficie p-4 hover:border-primario"
-                >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primario-suave text-primario">
-                    <Icono nombre={vista.icono} className="size-7" />
-                  </span>
-                  <span>
-                    <span className="block text-lg font-semibold">{vista.titulo}</span>
-                    <span className="text-texto-secundario">{vista.descripcion}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+function FormularioEntrar() {
+  const [correo, setCorreo] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-        <p className="text-sm text-texto-secundario">
-          Cuando exista el inicio de sesión, cada persona verá directamente su vista según su rol.
-        </p>
-      </main>
-    </>
+  async function entrar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setEnviando(true);
+    setError(null);
+    const { error: errorAuth } = await obtenerClienteSupabase().auth.signInWithPassword({
+      email: correo.trim(),
+      password: contrasena,
+    });
+    // Si todo salió bien, useSesion recibe el aviso y la página redirige sola.
+    if (errorAuth) {
+      setError(mensajeDeError(errorAuth));
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={entrar} className="flex flex-col gap-4" noValidate>
+      <Campo
+        etiqueta="Correo"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        required
+        value={correo}
+        onChange={(e) => setCorreo(e.target.value)}
+      />
+      <Campo
+        etiqueta="Contraseña"
+        type="password"
+        autoComplete="current-password"
+        required
+        value={contrasena}
+        onChange={(e) => setContrasena(e.target.value)}
+      />
+      {error && (
+        <Aviso tipo="peligro" anunciar>
+          {error}
+        </Aviso>
+      )}
+      <Boton
+        type="submit"
+        tamano="grande"
+        anchoCompleto
+        disabled={enviando || !correo || !contrasena}
+      >
+        {enviando ? "Entrando…" : "Entrar"}
+      </Boton>
+      <Link
+        href="/recuperar/"
+        className="min-h-11 self-start py-2 font-semibold text-primario underline"
+      >
+        ¿Olvidaste tu contraseña?
+      </Link>
+    </form>
   );
 }
