@@ -1079,6 +1079,9 @@ export type Database = {
       };
     };
     Functions: {
+      anular_cargo: { Args: { p_cargo: string; p_motivo: string }; Returns: undefined };
+      anular_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
+      aprobar_pago: { Args: { p_pago: string }; Returns: undefined };
       directorio_garita: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1090,7 +1093,16 @@ export type Database = {
           placas: string[];
         }[];
       };
+      generar_cargos_del_mes: { Args: { p_periodo?: string }; Returns: number };
       puede_administrar: { Args: Record<PropertyKey, never>; Returns: boolean };
+      rechazar_pago: { Args: { p_motivo: string; p_pago: string }; Returns: undefined };
+      registrar_efectivo: {
+        Args: { p_casa: string; p_monto_centavos: number; p_nota?: string };
+        Returns: {
+          numero_recibo: number;
+          pago_id: string;
+        }[];
+      };
     };
     Enums: {
       alcance_descuento: "todas" | "concepto" | "casas";

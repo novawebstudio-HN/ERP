@@ -51,31 +51,55 @@ Las dos usan `security_invoker`: cada usuario solo ve lo que su RLS le permite.
 
 ### Funciones públicas
 
-| Función               | Quién                           | Qué devuelve                                                           |
-| --------------------- | ------------------------------- | ---------------------------------------------------------------------- |
-| `directorio_garita()` | Guardia, administración y Junta | Casas con contacto principal y placas, **sin** teléfonos ni correos.   |
-| `puede_administrar()` | Cualquier sesión                | `true` solo para la administración con MFA (la usa `invitar-usuario`). |
+| Función                                    | Quién                           | Qué hace                                                                                   |
+| ------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `directorio_garita()`                      | Guardia, administración y Junta | Casas con contacto principal y placas, **sin** teléfonos ni correos.                       |
+| `puede_administrar()`                      | Cualquier sesión                | `true` solo para la administración con MFA (la usa `invitar-usuario`).                     |
+| `generar_cargos_del_mes(periodo)`          | Administración y tarea mensual  | Crea los cargos del mes (casas ocupadas × conceptos activos). Idempotente; nunca a futuro. |
+| `aprobar_pago(pago)`                       | Administración                  | Aprueba una transferencia y la aplica a los cargos más antiguos.                           |
+| `rechazar_pago(pago, motivo)`              | Administración                  | Rechaza una transferencia en revisión (motivo obligatorio).                                |
+| `registrar_efectivo(casa, centavos, nota)` | Administración                  | Registra efectivo aprobado al instante y emite el recibo numerado (sin huecos).            |
+| `anular_pago(pago, motivo)`                | Administración                  | Anula un pago aprobado: sus cargos vuelven a deber. El recibo se conserva.                 |
+| `anular_cargo(cargo, motivo)`              | Administración                  | Anula un cargo cobrado por error; lo pagado vuelve a saldo a favor.                        |
+
+### Cobros: cómo se mueve el dinero
+
+- **Solo por funciones.** Nadie (ni la administración) puede hacer `UPDATE` a
+  `pagos` o `cargos`, ni insertar asignaciones o recibos directamente: todo pasa
+  por las funciones de arriba, así la asignación, el recibo y la bitácora van
+  siempre juntos en la misma transacción.
+- **Los más antiguos primero.** Un pago aprobado se aplica a los cargos con
+  saldo del mes más antiguo al más nuevo. Lo que sobra queda como **saldo a
+  favor** y se aplica solo cuando se genera el cargo del mes siguiente (nunca a
+  meses futuros).
+- **Tarea mensual.** `pg_cron` ejecuta `generar_cargos_del_mes()` el día 1 a las
+  00:15 de Honduras (`generar-cargos-mensuales`).
+- **Comprobantes.** Bucket **privado** `comprobantes` (máximo 10 MB; fotos o
+  PDF). Ruta `<casa_id>/<archivo>`: el residente solo sube a la carpeta de su
+  casa; la administración y la Junta los ven con enlaces firmados de 10 minutos.
+- **Recibido no es verificado.** Aprobar un comprobante no prueba que el dinero
+  llegó; eso lo confirma la conciliación con el extracto del banco (H6).
 
 ## Quién puede hacer qué
 
 "MFA" significa que la sesión pasó por el segundo factor (`aal2`). Sin MFA, la
 administración y la Junta **no ven nada administrativo**, aunque tengan el rol.
 
-|                        | Residente                                   | Guardia                      | Administración (MFA) | Junta (MFA)              |
-| ---------------------- | ------------------------------------------- | ---------------------------- | -------------------- | ------------------------ |
-| Casas                  | Las suyas                                   | Todas                        | Todas, crea y edita  | Todas                    |
-| Datos personales       | Los suyos y los de quienes viven en su casa | Solo los suyos               | Todos                | Todos                    |
-| Cargos, pagos, saldos  | De su casa                                  | **Nada**                     | Todos, crea y edita  | Todos (lectura)          |
-| Reportar transferencia | Solo de su casa y en revisión               | No                           | Sí                   | No                       |
-| Efectivo en oficina    | No                                          | No                           | Sí                   | No                       |
-| Extractos del banco    | No                                          | No                           | Importa y lee        | Lee                      |
-| Reglas de descuento    | No                                          | No                           | Crea y edita         | Lee                      |
-| Firmas de descuento    | No                                          | No                           | No                   | Solo con su propio cargo |
-| Vehículos y directorio | Los de su casa                              | Todos (directorio)           | Todos                | Todos                    |
-| Pases QR               | Crea visitas de su casa y las revoca        | Lee todos                    | Todos                | Lee                      |
-| Eventos de acceso      | De su casa                                  | Registra (a su nombre) y lee | Lee y revisa         | Lee                      |
-| Bitácora               | No                                          | No                           | Lee                  | Lee                      |
-| Borrar cualquier cosa  | No                                          | No                           | No                   | No                       |
+|                        | Residente                                   | Guardia                      | Administración (MFA)  | Junta (MFA)              |
+| ---------------------- | ------------------------------------------- | ---------------------------- | --------------------- | ------------------------ |
+| Casas                  | Las suyas                                   | Todas                        | Todas, crea y edita   | Todas                    |
+| Datos personales       | Los suyos y los de quienes viven en su casa | Solo los suyos               | Todos                 | Todos                    |
+| Cargos, pagos, saldos  | De su casa                                  | **Nada**                     | Todos (con funciones) | Todos (lectura)          |
+| Reportar transferencia | Solo de su casa y en revisión               | No                           | Aprueba o rechaza     | No                       |
+| Efectivo en oficina    | No                                          | No                           | Sí                    | No                       |
+| Extractos del banco    | No                                          | No                           | Importa y lee         | Lee                      |
+| Reglas de descuento    | No                                          | No                           | Crea y edita          | Lee                      |
+| Firmas de descuento    | No                                          | No                           | No                    | Solo con su propio cargo |
+| Vehículos y directorio | Los de su casa                              | Todos (directorio)           | Todos                 | Todos                    |
+| Pases QR               | Crea visitas de su casa y las revoca        | Lee todos                    | Todos                 | Lee                      |
+| Eventos de acceso      | De su casa                                  | Registra (a su nombre) y lee | Lee y revisa          | Lee                      |
+| Bitácora               | No                                          | No                           | Lee                   | Lee                      |
+| Borrar cualquier cosa  | No                                          | No                           | No                    | No                       |
 
 Un residente es quien tiene una **residencia vigente hoy**. Cuando un inquilino
 se va, se le pone `fecha_fin`: deja de ver la casa, pero el historial queda.

@@ -113,11 +113,9 @@ select throws_ok(
   '42501', null,
   'Residente: no puede registrar efectivo en oficina'
 );
--- RLS no da error al intentar modificar: simplemente no cambia ninguna fila.
-update public.pagos set referencia = 'alterada' where casa_id = (select b14 from ids);
-select is(
-  (select count(*)::int from public.pagos where referencia = 'alterada'),
-  0,
+select throws_ok(
+  $$ update public.pagos set referencia = 'alterada' where casa_id = (select b14 from ids) $$,
+  '42501', null,
   'Residente: no puede modificar pagos'
 );
 select throws_ok(
@@ -242,10 +240,14 @@ select lives_ok(
   'Administración con MFA: crea una casa'
 );
 select lives_ok(
-  $$ update public.pagos set estado = 'aprobado', revisado_por = (select administracion from ids),
-            revisado_en = now()
+  $$ select public.aprobar_pago(id) from public.pagos
       where referencia = 'B14-2026-12' and estado = 'en_revision' $$,
   'Administración con MFA: aprueba un pago'
+);
+select throws_ok(
+  $$ update public.pagos set estado = 'anulado', motivo_anulacion = 'directo' $$,
+  '42501', null,
+  'Administración con MFA: los pagos solo cambian por las funciones de cobro'
 );
 select throws_ok(
   $$ delete from public.casas where codigo = 'C-01' $$,

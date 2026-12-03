@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { entrar, entrarComoAdministracion } from "./apoyo/acciones";
 import {
   crearUsuario,
   correoUnico,
@@ -6,7 +7,6 @@ import {
   hayEntornoLocal,
   invitarComoElPanel,
 } from "./apoyo/supabase-local";
-import { codigoTotp } from "./apoyo/totp";
 
 // Estas pruebas usan el Supabase local (npm run supabase:iniciar y
 // npm run supabase:entorno). En el CI siempre corren: si falta, fallan.
@@ -19,13 +19,6 @@ test.beforeAll(() => {
     throw new Error("Falta el Supabase local para las pruebas de acceso (ver README).");
   }
 });
-
-async function entrar(page: Page, correo: string, contrasena: string) {
-  await page.goto("./");
-  await page.getByLabel("Correo").fill(correo);
-  await page.getByLabel("Contraseña", { exact: true }).fill(contrasena);
-  await page.getByRole("button", { name: "Entrar" }).click();
-}
 
 test("un residente entra, ve el estado de su casa y sale", async ({ page }) => {
   const rosa = await crearUsuario({ rol: "residente", nombre: "Residente E2E", casa: "B-14" });
@@ -72,17 +65,9 @@ test("la administración pasa por la verificación en dos pasos e invita a una v
   page,
   browser,
 }) => {
-  const admin = await crearUsuario({ rol: "administrador", nombre: "Administración E2E" });
-  await entrar(page, admin.correo, admin.contrasena);
-
-  // Primer ingreso: registrar la app autenticadora.
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Verificación en dos pasos" }),
-  ).toBeVisible();
-  const clave = await page.getByLabel("Clave para escribir a mano").getAttribute("data-clave-totp");
-  expect(clave).toBeTruthy();
-  await page.getByLabel("Código de 6 dígitos").fill(codigoTotp(clave!));
-  await page.getByRole("button", { name: "Verificar" }).click();
+  // Primer ingreso: registra la app autenticadora y llega al panel.
+  await entrarComoAdministracion(page, "Administración E2E");
+  await page.getByRole("link", { name: "Personas" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Personas y accesos" })).toBeVisible();
 
   // Invitar a una residente de B-15.
@@ -110,12 +95,7 @@ test("la administración pasa por la verificación en dos pasos e invita a una v
 });
 
 test("la administración crea un bloque de casas y marca una desocupada", async ({ page }) => {
-  const admin = await crearUsuario({ rol: "administrador", nombre: "Casas E2E" });
-  await entrar(page, admin.correo, admin.contrasena);
-  const clave = await page.getByLabel("Clave para escribir a mano").getAttribute("data-clave-totp");
-  await page.getByLabel("Código de 6 dígitos").fill(codigoTotp(clave!));
-  await page.getByRole("button", { name: "Verificar" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Personas y accesos" })).toBeVisible();
+  await entrarComoAdministracion(page, "Casas E2E");
 
   await page.getByRole("link", { name: "Casas" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Casas" })).toBeVisible();

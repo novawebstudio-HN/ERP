@@ -63,3 +63,19 @@ h3 {
 .tema-garita :focus-visible {
   outline-color: var(--color-garita-acento);
 }
+
+/* Al imprimir un recibo, solo sale el recibo. */
+@media print {
+  body:has(.recibo-imprimible) * {
+    visibility: hidden;
+  }
+  .recibo-imprimible,
+  .recibo-imprimible * {
+    visibility: visible;
+  }
+  .recibo-imprimible {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
