@@ -13,6 +13,16 @@ import type { BaseDeDatos } from "./tipos";
  */
 let cliente: SupabaseClient<BaseDeDatos> | null = null;
 
+/**
+ * true si la app tiene a qué Supabase conectarse. En GitHub Pages, mientras no
+ * exista el proyecto en la nube, es false y solo se ve la demostración.
+ */
+export function supabaseConfigurado(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_CLAVE_PUBLICA,
+  );
+}
+
 export function obtenerClienteSupabase(): SupabaseClient<BaseDeDatos> {
   if (cliente) return cliente;
 

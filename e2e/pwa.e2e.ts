@@ -4,8 +4,9 @@ test("la página de inicio carga en español", async ({ page }) => {
   await page.goto("./");
   await expect(page).toHaveTitle("Las Colinas");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-HN");
-  await expect(page.getByRole("heading", { level: 1, name: "Las Colinas" })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("En línea");
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver la demostración" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "En línea" })).toBeVisible();
 });
 
 test("el manifest permite instalar la app", async ({ page, request }) => {
@@ -43,8 +44,8 @@ test("la app abre sin conexión después de la primera visita", async ({ page, c
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Las Colinas" })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Sin conexión");
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Sin conexión" })).toBeVisible();
 
   // Una página que nunca se visitó también abre, porque se guardó al instalar.
   await page.goto("sin-conexion/");
