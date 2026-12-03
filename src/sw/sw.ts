@@ -7,8 +7,8 @@
  *
  * Importante: aquí NO se guardan respuestas de Supabase. Los datos de pagos o
  * de la casa no deben quedar en la caché del service worker. Lo que la garita
- * necesite sin conexión (pases, revocaciones, eventos) irá en IndexedDB, de
- * forma controlada, en el H5.
+ * necesita sin conexión (revocaciones, usados, eventos pendientes) va en
+ * IndexedDB, de forma controlada (src/lib/garita/almacen.ts).
  */
 import { Serwist, type PrecacheEntry } from "serwist";
 

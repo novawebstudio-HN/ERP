@@ -20,29 +20,87 @@ export type EstadoSesion =
   | { estado: "error"; mensaje: string }
   | { estado: "listo"; acceso: Acceso };
 
+// La garita debe abrir sin internet (CLAUDE.md, principio 5). Si no hay
+// conexión, se usa el último acceso del guardia guardado en el celular. Solo
+// para el rol guardia: las demás vistas necesitan internet de todos modos.
+// Es comodidad de la interfaz: lo que el guardia registre se envía al volver la
+// conexión, con su sesión real, y la base de datos lo revisa igual.
+const CLAVE_ACCESO_GUARDADO = "las-colinas:acceso-garita";
+
+/** ¿El error es por falta de conexión (y no por permisos o datos)? */
+export function esErrorDeConexion(error: unknown): boolean {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+  const { name, message } = (error ?? {}) as { name?: string; message?: string };
+  return (
+    name === "AuthRetryableFetchError" ||
+    /failed to fetch|fetch failed|networkerror|load failed|network request failed/i.test(
+      message ?? "",
+    )
+  );
+}
+
+function guardarAccesoGarita(acceso: Acceso): void {
+  try {
+    if (acceso.roles.includes("guardia")) {
+      localStorage.setItem(
+        CLAVE_ACCESO_GUARDADO,
+        JSON.stringify({ ...acceso, roles: ["guardia"], nivelActual: null }),
+      );
+    } else {
+      localStorage.removeItem(CLAVE_ACCESO_GUARDADO);
+    }
+  } catch {
+    // Sin almacenamiento (modo privado): la garita necesitará conexión para abrir.
+  }
+}
+
+function accesoGarita(): Acceso | null {
+  try {
+    const guardado = JSON.parse(
+      localStorage.getItem(CLAVE_ACCESO_GUARDADO) ?? "null",
+    ) as Acceso | null;
+    return guardado?.roles?.includes("guardia") ? { ...guardado, roles: ["guardia"] } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Lee la sesión guardada en el dispositivo, los roles activos y el nivel de MFA. */
 export async function cargarAcceso(): Promise<Acceso | null> {
   const cliente = obtenerClienteSupabase();
   const {
     data: { session },
+    error,
   } = await cliente.auth.getSession();
-  if (!session) return null;
+  if (!session) return error && esErrorDeConexion(error) ? accesoGarita() : null;
 
   const usuarioId = session.user.id;
+  // Sin conexión no se espera a que fallen las consultas (supabase-js las
+  // reintenta varias veces): la garita abre de una vez con lo guardado.
+  if (!navigator.onLine) {
+    const guardado = accesoGarita();
+    if (guardado?.usuarioId === usuarioId) return guardado;
+  }
   const [roles, perfil, nivel] = await Promise.all([
     cliente.from("roles_usuario").select("rol").eq("perfil_id", usuarioId).eq("activo", true),
     cliente.from("perfiles").select("nombre_completo").eq("id", usuarioId).maybeSingle(),
     cliente.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
-  if (roles.error) throw roles.error;
+  if (roles.error) {
+    const guardado = esErrorDeConexion(roles.error) ? accesoGarita() : null;
+    if (guardado?.usuarioId === usuarioId) return guardado;
+    throw roles.error;
+  }
 
-  return {
+  const acceso: Acceso = {
     usuarioId,
     correo: session.user.email ?? "",
     nombre: perfil.data?.nombre_completo || session.user.email || "",
     roles: normalizarRoles(roles.data.map((fila) => fila.rol)),
     nivelActual: (nivel.data?.currentLevel as NivelSesion | null | undefined) ?? null,
   };
+  guardarAccesoGarita(acceso);
+  return acceso;
 }
 
 /** Estado de la sesión, actualizado cuando alguien entra, sale o pasa el MFA. */
@@ -56,7 +114,12 @@ export function useSesion(): EstadoSesion & { recargar: () => Promise<void> } {
     try {
       const acceso = await cargarAcceso();
       setEstado(acceso ? { estado: "listo", acceso } : { estado: "sin-sesion" });
-    } catch {
+    } catch (error) {
+      const guardado = esErrorDeConexion(error) ? accesoGarita() : null;
+      if (guardado) {
+        setEstado({ estado: "listo", acceso: guardado });
+        return;
+      }
       setEstado({
         estado: "error",
         mensaje: "No se pudo cargar tu cuenta. Revisa tu conexión e intenta de nuevo.",
@@ -93,6 +156,11 @@ export function useAcceso(): Acceso {
 }
 
 export async function cerrarSesion(): Promise<void> {
+  try {
+    localStorage.removeItem(CLAVE_ACCESO_GUARDADO);
+  } catch {
+    // Nada que borrar.
+  }
   await obtenerClienteSupabase().auth.signOut();
 }
 
