@@ -7,6 +7,7 @@ conexión.
 
 - Instrucciones completas del proyecto: [`CLAUDE.md`](CLAUDE.md)
 - Arquitectura: [`docs/arquitectura.md`](docs/arquitectura.md)
+- Base de datos y permisos por rol: [`docs/base-de-datos.md`](docs/base-de-datos.md)
 - Decisiones y datos pendientes: [`docs/decisiones-abiertas.md`](docs/decisiones-abiertas.md)
 
 ## Requisitos (Mac)
@@ -44,6 +45,7 @@ Copia la **API URL** y la **Publishable key** (o _anon key_) a `.env.local`
 - Panel de Supabase local (Studio): <http://127.0.0.1:54323>
 - Correos de prueba (Mailpit): <http://127.0.0.1:54324>
 - Para apagarla: `npm run supabase:detener`
+- Usuarios de prueba (ficticios, solo locales): ver [`docs/base-de-datos.md`](docs/base-de-datos.md#datos-de-prueba-solo-local)
 
 ### Correr la app
 
@@ -73,6 +75,9 @@ npm run servir        # http://localhost:4173/ERP/
 | `npm run formato`                                 | Da formato al código con Prettier.                               |
 | `npm run iconos`                                  | Regenera los íconos de la app en `public/iconos/`.               |
 | `npm run supabase:iniciar` / `detener` / `estado` | Supabase local.                                                  |
+| `npm run supabase:reiniciar`                      | Recrea la base local con migraciones y datos de prueba.          |
+| `npm run supabase:pruebas`                        | Pruebas de la base de datos (estructura y permisos por rol).     |
+| `npm run supabase:tipos`                          | Regenera los tipos de TypeScript desde la base.                  |
 
 ## Publicación (GitHub Pages)
 

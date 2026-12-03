@@ -16,6 +16,7 @@ Documento de arranque para Claude Code. Léelo completo antes de escribir códig
 
 - Repositorio: **`novawebstudio-HN/ERP`** (público, porque GitHub Pages gratis lo requiere).
 - Se trabaja en ramas y se integra con pull requests a `main`. Cada push a `main` publica en GitHub Pages.
+- **Claude une los PR automáticamente** cuando todo el CI está en verde (decisión de Eduardo, 2026-12-03). No hace falta preguntar antes de unir.
 - El CI de GitHub Actions corre en cada PR. Las mismas verificaciones se corren localmente con `npm run verificar` (lint, formato, tipos y pruebas unitarias) y `npm run pruebas:e2e`.
 - Supabase local (`npm run supabase:iniciar`) necesita **Docker Desktop** u OrbStack en la Mac. Si no está instalado, dime qué instalar y espera. No cambies a otra base de datos.
 
@@ -64,7 +65,7 @@ Consecuencias de la exportación estática: no usar Server Actions, cookies del 
 
 ## 5. Modelo de datos (punto de partida)
 
-> **Nota:** esta lista es la referencia conceptual original. Los nombres definitivos de tablas, columnas y valores van **en español** y se fijan en las migraciones del H1 (por ejemplo `casas`, `perfiles`, `cargos`, `pagos`, `bitacora_auditoria`). La fuente de verdad son las migraciones en `supabase/migrations`.
+> **Nota:** esta lista es la referencia conceptual original. El modelo real, **en español**, está en `supabase/migrations` y se explica en [`docs/base-de-datos.md`](docs/base-de-datos.md) (tablas, permisos por rol, datos de prueba). Se agregó `vehiculos` para buscar por placa en la garita.
 
 Montos en **centavos de lempira (integer)**. Fechas en `timestamptz`; la zona horaria de negocio es `America/Tegucigalpa`.
 
