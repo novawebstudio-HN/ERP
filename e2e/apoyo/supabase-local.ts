@@ -69,6 +69,16 @@ export async function crearUsuario({ rol, nombre, casa }: OpcionesUsuario) {
   return { id: usuario.id, correo, contrasena: CONTRASENA_PRUEBA };
 }
 
+/**
+ * Invita igual que el panel de Supabase (Authentication → Users → Invite):
+ * el enlace del correo regresa a la página principal, no a /nueva-contrasena/.
+ */
+export async function invitarComoElPanel(correo: string, urlPrincipal: string): Promise<void> {
+  await servicio(`/auth/v1/invite?redirect_to=${encodeURIComponent(urlPrincipal)}`, {
+    email: correo,
+  });
+}
+
 /** Espera el correo enviado a `correo` (buzón local Mailpit) y devuelve su enlace. */
 export async function enlaceDelCorreo(correo: string): Promise<string> {
   for (let intento = 0; intento < 30; intento++) {

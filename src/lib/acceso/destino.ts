@@ -73,3 +73,15 @@ export function permisoParaVista(estado: EstadoAcceso, rol: Rol): Permiso {
   if (mfaPendiente(estado)) return "falta-mfa";
   return "permitido";
 }
+
+/**
+ * ¿La dirección viene de un correo de invitación o de recuperación?
+ * Las invitaciones que se mandan desde el panel de Supabase llevan a la página
+ * principal (Site URL) y no a /nueva-contrasena/; con esto la app reconoce el
+ * enlace (#…&type=invite) y manda a la persona a crear su contraseña.
+ */
+export function vieneDeCorreoDeContrasena(hash: string): boolean {
+  const parametros = new URLSearchParams(hash.replace(/^#/, ""));
+  const tipo = parametros.get("type");
+  return parametros.has("access_token") && (tipo === "invite" || tipo === "recovery");
+}

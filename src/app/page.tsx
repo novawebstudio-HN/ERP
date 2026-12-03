@@ -7,7 +7,7 @@ import { Cargando, PantallaAcceso } from "@/componentes/acceso/PantallaAcceso";
 import { Aviso } from "@/componentes/ui/Aviso";
 import { Boton } from "@/componentes/ui/Boton";
 import { Campo } from "@/componentes/ui/Campo";
-import { destinoTrasEntrar } from "@/lib/acceso/destino";
+import { destinoTrasEntrar, vieneDeCorreoDeContrasena } from "@/lib/acceso/destino";
 import { mensajeDeError } from "@/lib/acceso/mensajes";
 import { useSesion } from "@/lib/acceso/sesion";
 import { obtenerClienteSupabase } from "@/lib/supabase/cliente";
@@ -17,12 +17,17 @@ import { obtenerClienteSupabase } from "@/lib/supabase/cliente";
  * persona a su vista según su rol.
  */
 export default function Entrada() {
+  // Se lee ANTES de que supabase-js tome la sesión del enlace y limpie la dirección.
+  const [desdeCorreo] = useState(
+    () => typeof window !== "undefined" && vieneDeCorreoDeContrasena(window.location.hash),
+  );
   const sesion = useSesion();
   const router = useRouter();
 
   useEffect(() => {
-    if (sesion.estado === "listo") router.replace(destinoTrasEntrar(sesion.acceso));
-  }, [sesion, router]);
+    if (sesion.estado !== "listo") return;
+    router.replace(desdeCorreo ? "/nueva-contrasena/" : destinoTrasEntrar(sesion.acceso));
+  }, [sesion, router, desdeCorreo]);
 
   return (
     <PantallaAcceso titulo="Entrar" descripcion="Usa el correo y la contraseña de tu cuenta.">
