@@ -18,7 +18,10 @@
     "iconos": "node scripts/generar-iconos.mjs",
     "supabase:iniciar": "supabase start",
     "supabase:detener": "supabase stop",
-    "supabase:estado": "supabase status"
+    "supabase:estado": "supabase status",
+    "supabase:reiniciar": "supabase db reset",
+    "supabase:pruebas": "supabase test db",
+    "supabase:tipos": "supabase gen types typescript --local --schema public > src/lib/supabase/tipos-bd.ts && prettier --write src/lib/supabase/tipos-bd.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
